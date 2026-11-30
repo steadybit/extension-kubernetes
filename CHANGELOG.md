@@ -1,8 +1,17 @@
 # Changelog
 
-## Unreleased
+## v2.7.5
 
+- build(deps): bump github.com/KimMachineGun/automemlimit
+- build(deps): bump github.com/aymanbagabas/go-udiff from 0.4.1 to 0.4.2
+- build(deps): bump golang.org/x/text from 0.43.0 to 0.44.0
+- build(deps): bump the steadybit group across 1 directory with 2 updates
+- chore: remove invalid artifacthub.io/images annotation
+- ci: CLA check with a GitHub App token (#383)
+- ci: restart test environments without the deployer token (#386)
+- ci: stop passing unused secrets to the shared workflow (#385)
 - fix: HAProxy Delay Traffic and HAProxy Block Traffic fail with a clear error on HAProxy Kubernetes Ingress Controller 3.4 or later instead of reporting success without effect; 3.4 removed the config snippets these attacks rely on, supported versions are up to 3.2.x
+- fix: fail HAProxy actions on ingress controller 3.4+ (#382)
 
 ## v2.7.4
 
