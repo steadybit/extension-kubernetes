@@ -1,7 +1,7 @@
 vulnerabilities:
   - id: CVE-2026-78669
     statement: "waiting for kubectl release with golang.org/x/net >= 0.60.0"
-    expired_at: 2026-12-01
+    expired_at: 2027-06-01
     paths:
       - usr/bin/kubectl
   - id: CVE-2026-56851
