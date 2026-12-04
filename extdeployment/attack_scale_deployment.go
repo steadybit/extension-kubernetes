@@ -30,8 +30,8 @@ type ScaleDeploymentConfig struct {
 func getScaleDeploymentDescription() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          ScaleDeploymentActionId,
-		Label:       "Scale Deployment",
-		Description: "Up-/ or downscale a Kubernetes Deployment.",
+		Label:       "Scale deployment",
+		Description: "Up-/ or downscale a Kubernetes deployment.",
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:        new("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0yMC4xMSAxNS41SDE4LjM2QzE3Ljk1IDE1LjUgMTcuNjEgMTUuMTYgMTcuNjEgMTQuNzVDMTcuNjEgMTQuMzQgMTcuOTUgMTQgMTguMzYgMTRIMjAuMTFDMjAuOCAxNCAyMS4zNiAxMy40NCAyMS4zNiAxMi43NVY0Ljc1QzIxLjM2IDQuMDYgMjAuOCAzLjUgMjAuMTEgMy41SDkuMTA5OTlDOC40MTk5OSAzLjUgNy44NTk5OSA0LjA2IDcuODU5OTkgNC43NVY1LjkzQzcuODU5OTkgNi4zNCA3LjUxOTk5IDYuNjggNy4xMDk5OSA2LjY4QzYuNjk5OTkgNi42OCA2LjM1OTk5IDYuMzQgNi4zNTk5OSA1LjkzVjQuNzVDNi4zNTk5OSAzLjIzIDcuNTg5OTkgMiA5LjEwOTk5IDJIMjAuMTFDMjEuNjMgMiAyMi44NiAzLjIzIDIyLjg2IDQuNzVWMTIuNzVDMjIuODYgMTQuMjcgMjEuNjMgMTUuNSAyMC4xMSAxNS41Wk0xOS4zNSA1SDE3LjE3QzE2Ljg5IDUgMTYuNjUgNS4yMyAxNi42NSA1LjUyQzE2LjY1IDUuODEgMTYuODggNi4wNCAxNy4xNyA2LjA0SDE4LjFMMTYuNiA3LjUxVjcuNTNMMTQuMDUgMTAuMDVWOS4xMUMxNC4wNSA4LjgzIDEzLjgyIDguNTkgMTMuNTMgOC41OUMxMy4yNCA4LjU5IDEzLjAxIDguODIgMTMuMDEgOS4xMVYxMS4yOUMxMy4wMSAxMS41NyAxMy4yNCAxMS44MSAxMy41MyAxMS44MUgxNS43MUMxNS45OSAxMS44MSAxNi4yMyAxMS41OCAxNi4yMyAxMS4yOUMxNi4yMyAxMSAxNiAxMC43NyAxNS43MSAxMC43N0gxNC43OEwxNy4zMyA4LjI1VjguMjNMMTguODQgNi43NVY3LjY5QzE4Ljg0IDcuOTcgMTkuMDcgOC4yMSAxOS4zNiA4LjIxQzE5LjY1IDguMjEgMTkuODggNy45OCAxOS44OCA3LjY5VjUuNTJDMTkuODggNS4yNCAxOS42NSA1IDE5LjM2IDVIMTkuMzVaTTkuMDM4MTUgMTAuMjE1MkwxMi44OTY1IDEyLjE2NTJWMTIuMTczNkMxMy41NzQ5IDEyLjUyMTIgMTQgMTMuMjE2NCAxNCAxMy45Nzk0VjE5LjAzMjNDMTQgMTkuNzk1MyAxMy41NzQ5IDIwLjQ5OSAxMi44OTY1IDIwLjgzODFMOS4wMzgxNSAyMi43ODhDOC40ODIyOSAyMy4wNjc4IDcuODM2NTEgMjMuMDY3OCA3LjI4MDY1IDIyLjgwNUwzLjE0NDQxIDIwLjgyMTFDMi40NDE0MiAyMC40OTA1IDIgMTkuNzc4MyAyIDE4Ljk5ODRWMTQuMDA0OUMyIDEzLjIyNDkgMi40NDE0MiAxMi41MTI4IDMuMTQ0NDEgMTIuMTgyMUw3LjI4MDY1IDEwLjE5ODNDNy44MzY1MSA5LjkyNjk5IDguNDkwNDYgOS45MzU0NyA5LjAzODE1IDEwLjIxNTJaTTEyLjI5OTcgMTkuNjI1N0MxMi41Mjg2IDE5LjUwNyAxMi42Njc2IDE5LjI3ODEgMTIuNjY3NiAxOS4wMjM4VjE4Ljk5ODRWMTMuOTQ1NUMxMi42Njc2IDEzLjY5MTIgMTIuNTI4NiAxMy40NTM4IDEyLjI5OTcgMTMuMzQzNkw4LjQ0MTQyIDExLjM5MzdDOC4yNTM0MSAxMS4zMDg5IDguMDQwODcgMTEuMzA4OSA3Ljg1Mjg2IDExLjM5MzdMMy43MTY2MiAxMy4zNzc1QzMuNDc5NTYgMTMuNDg3NyAzLjMzMjQyIDEzLjcyNTEgMy4zMzI0MiAxMy45ODc5VjE4Ljk4MTRDMy4zMzI0MiAxOS4yNDQyIDMuNDg3NzQgMTkuNDgxNiAzLjcxNjYyIDE5LjU5MThMNy44NTI4NiAyMS41NzU3QzguMDQwODcgMjEuNjY4OSA4LjI2MTU4IDIxLjY2ODkgOC40NDE0MiAyMS41NzU3TDEyLjI5OTcgMTkuNjI1N1pNOC41ODAzOCAxMy4yNDE5TDEwLjcyMjEgMTQuMjUwN0MxMS4wOTgxIDE0LjQyODggMTEuMzM1MSAxNC43ODQ4IDExLjMzNTEgMTUuMTgzM1YxNy44MDNDMTEuMzM1MSAxOC4xOTMgMTEuMDk4MSAxOC41NTc1IDEwLjcyMjEgMTguNzM1Nkw4LjU4MDM4IDE5Ljc0NDRDOC4yNzc5MyAxOS44ODg2IDcuOTE4MjYgMTkuODg4NiA3LjYwNzYzIDE5Ljc1MjlMNS4zMTA2MyAxOC43MjcxQzQuOTE4MjYgMTguNTU3NSA0LjY3MzAyIDE4LjE5MyA0LjY3MzAyIDE3Ljc4NlYxNS4yMDAzQzQuNjczMDIgMTQuODAxOCA0LjkyNjQzIDE0LjQyODggNS4zMTA2MyAxNC4yNTkyTDcuNjA3NjMgMTMuMjMzNEM3LjkxODI2IDEzLjA5NzcgOC4yNzc5MyAxMy4wOTc3IDguNTgwMzggMTMuMjQxOVoiIGZpbGw9IiMxRDI2MzIiLz4KPC9zdmc+Cg=="),
 		Technology:  new("Kubernetes"),
@@ -40,7 +40,7 @@ func getScaleDeploymentDescription() action_kit_api.ActionDescription {
 			SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 				{
 					Label:       "Deployment",
-					Description: new("Find Deployment by cluster, namespace and Deployment."),
+					Description: new("Find deployment by cluster, namespace and deployment."),
 					Query:       "k8s.cluster-name=\"\" AND k8s.namespace=\"\" AND k8s.deployment=\"\"",
 				},
 			}),
@@ -50,7 +50,7 @@ func getScaleDeploymentDescription() action_kit_api.ActionDescription {
 		Parameters: []action_kit_api.ActionParameter{
 			{
 				Label:        "Duration",
-				Description:  new("The duration of the action. The Deployment will be scaled back to the original value after the action."),
+				Description:  new("The duration of the action. The deployment will be scaled back to the original value after the action."),
 				Name:         "duration",
 				Type:         action_kit_api.ActionParameterTypeDuration,
 				DefaultValue: new("180s"),
@@ -84,10 +84,10 @@ func scaleDeployment() extcommon.KubectlOptsProvider {
 
 		deploymentDefinition := client.K8S.DeploymentByNamespaceAndName(namespace, deployment)
 		if deploymentDefinition == nil {
-			return nil, extension_kit.ToError(fmt.Sprintf("Failed to find Deployment %s/%s", namespace, deployment), nil)
+			return nil, extension_kit.ToError(fmt.Sprintf("Failed to find deployment %s/%s", namespace, deployment), nil)
 		}
 		if deploymentDefinition.Spec.Replicas == nil {
-			return nil, extension_kit.ToError(fmt.Sprintf("Failed to find current replicaCount for Deployment %s/%s", namespace, deployment), nil)
+			return nil, extension_kit.ToError(fmt.Sprintf("Failed to find current replicaCount for deployment %s/%s", namespace, deployment), nil)
 		}
 
 		oldReplicaCount := *deploymentDefinition.Spec.Replicas

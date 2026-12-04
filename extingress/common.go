@@ -73,7 +73,7 @@ func getCommonActionDescription(targetType, id, label, description, icon string)
 			SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 				{
 					Label:       "Ingress",
-					Description: new("Find Ingress by cluster, namespace and Ingress."),
+					Description: new("Find ingress by cluster, namespace and ingress."),
 					Query:       "k8s.cluster-name=\"\" AND k8s.namespace=\"\" AND k8s.ingress=\"\"",
 				},
 			}),
@@ -83,7 +83,7 @@ func getCommonActionDescription(targetType, id, label, description, icon string)
 		Parameters: []action_kit_api.ActionParameter{
 			{
 				Label:        "Duration",
-				Description:  new("The duration of the action. The Ingress will be affected for the specified duration."),
+				Description:  new("The duration of the action. The ingress will be affected for the specified duration."),
 				Name:         "duration",
 				Type:         action_kit_api.ActionParameterTypeDuration,
 				DefaultValue: new("30s"),

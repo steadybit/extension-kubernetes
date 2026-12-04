@@ -53,8 +53,8 @@ func Test_rolloutDiscovery_DescribeTarget(t *testing.T) {
 	targetDescription := discovery.DescribeTarget()
 
 	assert.Equal(t, ArgoRolloutTargetType, targetDescription.Id)
-	assert.Equal(t, "Kubernetes Argo Rollout", targetDescription.Label.One)
-	assert.Equal(t, "Kubernetes Argo Rollouts", targetDescription.Label.Other)
+	assert.Equal(t, "Kubernetes Argo rollout", targetDescription.Label.One)
+	assert.Equal(t, "Kubernetes Argo rollouts", targetDescription.Label.Other)
 	assert.Equal(t, "Kubernetes", *targetDescription.Category)
 	assert.NotEmpty(t, targetDescription.Version)
 	assert.NotNil(t, targetDescription.Icon)

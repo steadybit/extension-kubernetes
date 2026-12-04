@@ -38,7 +38,7 @@ func Test_Prepare(t *testing.T) {
 			name:                 "should fail if pod does not have container in spec",
 			podSpecContainerName: "other",
 			configContainer:      "example",
-			wantErr:              "Container example not found in Pod specification checkout-xyz1234",
+			wantErr:              "Container example not found in pod specification checkout-xyz1234",
 		},
 		{
 			name:                 "should fail if pod has hostPID enabled",

@@ -54,9 +54,9 @@ If the permission is not granted to a specific resource type, those will not be 
 
 To run the different attacks "write" permissions are required:
 
-- Scale Deployment/StatefulSet/DaemonSet: `update`, `patch` on the workload type
-- Rollout restart Deployment: `patch` on `deployment`
-- Delete Pod attack: `delete` on `pod`
+- Scale deployment/StatefulSet/DaemonSet: `update`, `patch` on the workload type
+- Rollout restart deployment: `patch` on `deployment`
+- Delete pod attack: `delete` on `pod`
 - Cause crash loop: `create` on `pod/exec` also needs to have an `sh` and `kill` binary in the target container
 - Error log count checks (read only): `get` on `pods/log`. Each followed container holds one log stream on the API server; limit them with the Helm values `logErrorCount.maxContainersPerStep` (default 20) and `logErrorCount.maxConcurrentStreams` (default 40). The log volume read by all checks is capped by `logErrorCount.maxLogMiBPerSecond` (default 10 MiB/s, roughly 0.1 CPU); beyond it, the steps reading the most stop counting
 - Envoy Gateway HTTP route attacks: `create`, `delete` on `gateway.envoyproxy.io/backendtrafficpolicies` (see [Envoy Gateway support](#envoy-gateway-support))
