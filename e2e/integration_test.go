@@ -106,6 +106,13 @@ var testCases = []e2e.WithMinikubeTestCase{
 		Name: "setImage",
 		Test: testSetImage,
 	},
+}
+
+// addOnTestCases cover the third-party controllers the extension discovers and attacks: HAProxy and NGINX
+// ingress, Argo Rollouts and Envoy Gateway. Each test installs its controller into the cluster. They run
+// in their own Minikube (TestWithMinikubeAddOns), in parallel with TestWithMinikube in CI, and need the
+// cluster-wide permissions, so the namespaced set-up (TestWithMinikubeViaRole) does not run them.
+var addOnTestCases = []e2e.WithMinikubeTestCase{
 	{
 		Name: "haproxyIngressDiscovery",
 		Test: testHAProxyIngressDiscovery,
@@ -152,8 +159,9 @@ var testCases = []e2e.WithMinikubeTestCase{
 	},
 }
 
-func TestWithMinikube(t *testing.T) {
-	extFactory := e2e.HelmExtensionFactory{
+// clusterWideExtension deploys the extension with its cluster role, as most installations do.
+func clusterWideExtension() *e2e.HelmExtensionFactory {
+	return &e2e.HelmExtensionFactory{
 		Name: "extension-kubernetes",
 		Port: 8088,
 		ExtraArgs: func(m *e2e.Minikube) []string {
@@ -167,8 +175,14 @@ func TestWithMinikube(t *testing.T) {
 			}
 		},
 	}
+}
 
-	e2e.WithDefaultMinikube(t, &extFactory, testCases)
+func TestWithMinikube(t *testing.T) {
+	e2e.WithDefaultMinikube(t, clusterWideExtension(), testCases)
+}
+
+func TestWithMinikubeAddOns(t *testing.T) {
+	e2e.WithDefaultMinikube(t, clusterWideExtension(), addOnTestCases)
 }
 
 func TestWithMinikubeViaRole(t *testing.T) {
