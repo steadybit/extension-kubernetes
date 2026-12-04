@@ -6,6 +6,7 @@ import (
 	"maps"
 	"slices"
 	"strings"
+	"sync"
 
 	"github.com/rs/zerolog/log"
 	"github.com/steadybit/extension-kubernetes/v2/extconfig"
@@ -14,6 +15,8 @@ import (
 )
 
 const tooManyPods = "too-many-pods"
+
+var tooManyPodsWarned sync.Map
 
 var tooManyPodsAttributes = map[string][]string{
 	"k8s.pod.name":              {tooManyPods},
@@ -25,7 +28,12 @@ var tooManyPodsAttributes = map[string][]string{
 
 func GetPodBasedAttributes(ownerType string, owner metav1.ObjectMeta, pods []*v1.Pod, nodes []*v1.Node) map[string][]string {
 	if len(pods) > extconfig.Config.DiscoveryMaxPodCount {
-		log.Warn().Msgf("%s %s/%s has more than %d pods. Not listing pods, containers and hosts for this %s", ownerType, owner.Namespace, owner.Name, extconfig.Config.DiscoveryMaxPodCount, ownerType)
+		// Runs on every discovery cycle: warn once per owner, afterwards only at debug level.
+		event := log.Debug()
+		if _, seen := tooManyPodsWarned.LoadOrStore(ownerType+"/"+owner.Namespace+"/"+owner.Name, struct{}{}); !seen {
+			event = log.Warn()
+		}
+		event.Msgf("%s %s/%s has more than %d pods. Not listing pods, containers and hosts for this %s", ownerType, owner.Namespace, owner.Name, extconfig.Config.DiscoveryMaxPodCount, ownerType)
 		return tooManyPodsAttributes
 	}
 

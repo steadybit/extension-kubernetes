@@ -295,7 +295,7 @@ func (c *Client) Permissions() *PermissionCheckResult {
 
 func (c *Client) Pods() []*corev1.Pod {
 	if extconfig.HasNamespaceFilter() {
-		log.Info().Msgf("Fetching pods for namespace %s", extconfig.Config.Namespace)
+		log.Debug().Msgf("Fetching pods for namespace %s", extconfig.Config.Namespace)
 		pods, err := c.pod.lister.Pods(extconfig.Config.Namespace).List(labels.Everything())
 		if err != nil {
 			log.Error().Err(err).Msgf("Error while fetching pods")
@@ -497,7 +497,7 @@ func (c *Client) onlyRunningPods(list []*corev1.Pod) []*corev1.Pod {
 
 func (c *Client) Deployments() []*appsv1.Deployment {
 	if extconfig.HasNamespaceFilter() {
-		log.Info().Msgf("Fetching deployments for namespace %s", extconfig.Config.Namespace)
+		log.Debug().Msgf("Fetching deployments for namespace %s", extconfig.Config.Namespace)
 		deployments, err := c.deployment.lister.Deployments(extconfig.Config.Namespace).List(labels.Everything())
 		if err != nil {
 			log.Error().Err(err).Msgf("Error while fetching deployments")
@@ -522,7 +522,7 @@ func (c *Client) DeploymentByNamespaceAndName(namespace string, name string) *ap
 
 func (c *Client) ArgoRollouts() []*unstructured.Unstructured {
 	if extconfig.HasNamespaceFilter() {
-		log.Info().Msgf("Fetching Argo Rollouts for namespace %s", extconfig.Config.Namespace)
+		log.Debug().Msgf("Fetching Argo Rollouts for namespace %s", extconfig.Config.Namespace)
 		rollouts, err := c.argoRollout.lister.Rollouts(extconfig.Config.Namespace).List(labels.Everything())
 		if err != nil {
 			log.Error().Err(err).Msgf("Error while fetching Argo Rollouts")
@@ -615,7 +615,7 @@ func (c *Client) ServicesMatchingToPodLabels(namespace string, labelSelector map
 
 func (c *Client) DaemonSets() []*appsv1.DaemonSet {
 	if extconfig.HasNamespaceFilter() {
-		log.Info().Msgf("Fetching daemonsets for namespace %s", extconfig.Config.Namespace)
+		log.Debug().Msgf("Fetching daemonsets for namespace %s", extconfig.Config.Namespace)
 		daemonSets, err := c.daemonSet.lister.DaemonSets(extconfig.Config.Namespace).List(labels.Everything())
 		if err != nil {
 			log.Error().Err(err).Msgf("Error while fetching DaemonSets")
@@ -640,7 +640,7 @@ func (c *Client) DaemonSetByNamespaceAndName(namespace string, name string) *app
 
 func (c *Client) ReplicaSets() []*appsv1.ReplicaSet {
 	if extconfig.HasNamespaceFilter() {
-		log.Info().Msgf("Fetching replicasets for namespace %s", extconfig.Config.Namespace)
+		log.Debug().Msgf("Fetching replicasets for namespace %s", extconfig.Config.Namespace)
 		replicaSets, err := c.replicaSet.lister.ReplicaSets(extconfig.Config.Namespace).List(labels.Everything())
 		if err != nil {
 			log.Error().Err(err).Msgf("Error while fetching replicasets")
@@ -665,7 +665,7 @@ func (c *Client) ReplicaSetByNamespaceAndName(namespace string, name string) *ap
 
 func (c *Client) StatefulSets() []*appsv1.StatefulSet {
 	if extconfig.HasNamespaceFilter() {
-		log.Info().Msgf("Fetching statefulsets for namespace %s", extconfig.Config.Namespace)
+		log.Debug().Msgf("Fetching statefulsets for namespace %s", extconfig.Config.Namespace)
 		statefulSets, err := c.statefulSet.lister.StatefulSets(extconfig.Config.Namespace).List(labels.Everything())
 		if err != nil {
 			log.Error().Err(err).Msgf("Error while fetching StatefulSets")
