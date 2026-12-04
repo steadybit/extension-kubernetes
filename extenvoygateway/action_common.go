@@ -48,7 +48,7 @@ func (a *backendTrafficPolicyAction) Prepare(ctx context.Context, state *ActionS
 	namespace := request.Target.Attributes["k8s.namespace"]
 	routeName := request.Target.Attributes[attrHttpRoute]
 	if len(namespace) == 0 || len(routeName) == 0 {
-		return nil, extension_kit.ToError("Missing required target attributes k8s.namespace and/or k8s.envoy-gateway.http-route.", nil)
+		return nil, extension_kit.ToError("Missing required target attributes k8s.namespace and/or k8s.envoy-gateway.http-route", nil)
 	}
 
 	state.Namespace = namespace[0]

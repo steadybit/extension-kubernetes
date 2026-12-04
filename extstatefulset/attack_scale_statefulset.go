@@ -79,15 +79,15 @@ func scaleStatefulSet() extcommon.KubectlOptsProvider {
 
 		var config ScaleStatefulSetConfig
 		if err := extconversion.Convert(request.Config, &config); err != nil {
-			return nil, extension_kit.ToError("Failed to unmarshal the config.", err)
+			return nil, extension_kit.ToError("Failed to unmarshal the config", err)
 		}
 
 		statefulSetDefinition := client.K8S.StatefulSetByNamespaceAndName(namespace, statefulSet)
 		if statefulSetDefinition == nil {
-			return nil, extension_kit.ToError(fmt.Sprintf("Failed to find statefulSet %s/%s.", namespace, statefulSet), nil)
+			return nil, extension_kit.ToError(fmt.Sprintf("Failed to find StatefulSet %s/%s", namespace, statefulSet), nil)
 		}
 		if statefulSetDefinition.Spec.Replicas == nil {
-			return nil, extension_kit.ToError(fmt.Sprintf("Failed to find current replicaCount for statefulSet %s/%s.", namespace, statefulSet), nil)
+			return nil, extension_kit.ToError(fmt.Sprintf("Failed to find current replicaCount for StatefulSet %s/%s", namespace, statefulSet), nil)
 		}
 
 		oldReplicaCount := *statefulSetDefinition.Spec.Replicas

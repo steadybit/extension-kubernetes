@@ -132,7 +132,7 @@ func (f NodeCountCheckAction) Prepare(_ context.Context, state *NodeCountCheckSt
 func prepareNodeCountCheckInternal(k8s *client.Client, state *NodeCountCheckState, request action_kit_api.PrepareActionRequestBody) (*action_kit_api.PrepareResult, error) {
 	var config NodeCountCheckConfig
 	if err := extconversion.Convert(request.Config, &config); err != nil {
-		return nil, extension_kit.ToError("Failed to unmarshal the config.", err)
+		return nil, extension_kit.ToError("Failed to unmarshal the config", err)
 	}
 	state.Timeout = time.Now().Add(time.Millisecond * time.Duration(config.Duration))
 	state.Cluster = request.Target.Attributes["k8s.cluster-name"][0]
@@ -157,17 +157,17 @@ func statusNodeCountCheckInternal(k8s *client.Client, state *NodeCountCheckState
 	var checkError *action_kit_api.ActionKitError
 	if state.NodeCountCheckMode == nodeCountAtLeast && readyCount < state.NodeCount {
 		checkError = new(action_kit_api.ActionKitError{
-			Title:  fmt.Sprintf("%s has not enough ready nodes.", state.Cluster),
+			Title:  fmt.Sprintf("%s has not enough ready nodes", state.Cluster),
 			Status: extutil.Ptr(action_kit_api.Failed),
 		})
 	} else if state.NodeCountCheckMode == nodeCountIncreasedBy && (state.NodeCount+state.InitialNodeCount) != readyCount {
 		checkError = new(action_kit_api.ActionKitError{
-			Title:  fmt.Sprintf("%s has only %d of desired %d nodes ready.", state.Cluster, readyCount, state.NodeCount+state.InitialNodeCount),
+			Title:  fmt.Sprintf("%s has only %d of desired %d nodes ready", state.Cluster, readyCount, state.NodeCount+state.InitialNodeCount),
 			Status: extutil.Ptr(action_kit_api.Failed),
 		})
 	} else if state.NodeCountCheckMode == nodeCountDecreasedBy && (state.InitialNodeCount-state.NodeCount) != readyCount {
 		checkError = new(action_kit_api.ActionKitError{
-			Title:  fmt.Sprintf("%s has %d of desired %d nodes ready.", state.Cluster, readyCount, state.InitialNodeCount-state.NodeCount),
+			Title:  fmt.Sprintf("%s has %d of desired %d nodes ready", state.Cluster, readyCount, state.InitialNodeCount-state.NodeCount),
 			Status: extutil.Ptr(action_kit_api.Failed),
 		})
 	}

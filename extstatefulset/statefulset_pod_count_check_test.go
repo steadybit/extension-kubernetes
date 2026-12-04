@@ -104,6 +104,6 @@ func TestStatusCheckStatefulSetNotFound(t *testing.T) {
 	result, err := action.Status(context.Background(), &state)
 
 	// Then
-	require.EqualError(t, err, "StatefulSet xyz not found.")
+	require.EqualError(t, err, "StatefulSet xyz not found")
 	require.Nil(t, result)
 }

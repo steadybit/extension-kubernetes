@@ -80,17 +80,17 @@ func scaleArgoRollout() extcommon.KubectlOptsProvider {
 
 		var config ScaleArgoRolloutConfig
 		if err := extconversion.Convert(request.Config, &config); err != nil {
-			return nil, extension_kit.ToError("Failed to unmarshal the config.", err)
+			return nil, extension_kit.ToError("Failed to unmarshal the config", err)
 		}
 
 		rolloutDefinition := client.K8S.ArgoRolloutByNamespaceAndName(namespace, rollout)
 		if rolloutDefinition == nil {
-			return nil, extension_kit.ToError(fmt.Sprintf("Failed to find Argo Rollout %s/%s.", namespace, rollout), nil)
+			return nil, extension_kit.ToError(fmt.Sprintf("Failed to find Argo Rollout %s/%s", namespace, rollout), nil)
 		}
 
 		oldReplicaCount, found, err := unstructured.NestedInt64(rolloutDefinition.Object, "spec", "replicas")
 		if err != nil {
-			return nil, extension_kit.ToError(fmt.Sprintf("Failed to find current replicaCount for Argo Rollout %s/%s.", namespace, rollout), err)
+			return nil, extension_kit.ToError(fmt.Sprintf("Failed to find current replicaCount for Argo Rollout %s/%s", namespace, rollout), err)
 		}
 		if !found {
 			// Replicas is optional in Argo Rollout spec, default value is 1

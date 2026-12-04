@@ -91,7 +91,7 @@ func (f DeploymentRolloutRestartAction) Describe() action_kit_api.ActionDescript
 func (f DeploymentRolloutRestartAction) Prepare(_ context.Context, state *DeploymentRolloutRestartState, request action_kit_api.PrepareActionRequestBody) (*action_kit_api.PrepareResult, error) {
 	var config DeploymentRolloutRestartConfig
 	if err := extconversion.Convert(request.Config, &config); err != nil {
-		return nil, extension_kit.ToError("Failed to unmarshal the config.", err)
+		return nil, extension_kit.ToError("Failed to unmarshal the config", err)
 	}
 	state.Cluster = request.Target.Attributes["k8s.cluster-name"][0]
 	state.Namespace = request.Target.Attributes["k8s.namespace"][0]
@@ -110,7 +110,8 @@ func (f DeploymentRolloutRestartAction) Prepare(_ context.Context, state *Deploy
 		if strings.Contains(strings.ToLower(statusOutStr), "waiting") {
 			return &action_kit_api.PrepareResult{
 				Error: &action_kit_api.ActionKitError{
-					Title:  "Cannot start rollout restart: there is already an ongoing rollout for this deployment.",
+					Title:  "Cannot start rollout restart",
+					Detail: new("There is already an ongoing rollout for this Deployment."),
 					Status: extutil.Ptr(action_kit_api.Failed),
 				},
 			}, nil

@@ -39,7 +39,7 @@ func Test_statusPodCountCheckInternal(t *testing.T) {
 				podCountCheckMode: PodCountMin1,
 			},
 			readyCount:         0,
-			wantedErrorMessage: new("shop/checkout has no ready pods."),
+			wantedErrorMessage: new("shop/checkout has no ready pods"),
 		},
 		{
 			name: "podCountEquals0Success",
@@ -55,7 +55,7 @@ func Test_statusPodCountCheckInternal(t *testing.T) {
 				podCountCheckMode: PodCountEquals0,
 			},
 			readyCount:         2,
-			wantedErrorMessage: new("shop/checkout has 2 ready pods, expected 0."),
+			wantedErrorMessage: new("shop/checkout has 2 ready pods, expected 0"),
 		},
 		{
 			name: "podCountEqualsDesiredCountSuccess",
@@ -73,7 +73,7 @@ func Test_statusPodCountCheckInternal(t *testing.T) {
 			},
 			readyCount:         1,
 			desiredCount:       2,
-			wantedErrorMessage: new("shop/checkout has 1 of desired 2 pods ready."),
+			wantedErrorMessage: new("shop/checkout has 1 of desired 2 pods ready"),
 		},
 		{
 			name: "podCountGreaterEqualsDesiredCountSuccess",
@@ -91,7 +91,7 @@ func Test_statusPodCountCheckInternal(t *testing.T) {
 			},
 			readyCount:         1,
 			desiredCount:       2,
-			wantedErrorMessage: new("shop/checkout has 1 of desired 2 pods ready."),
+			wantedErrorMessage: new("shop/checkout has 1 of desired 2 pods ready"),
 		},
 		{
 			name: "podCountLessThanDesiredCountSuccess",
@@ -109,7 +109,7 @@ func Test_statusPodCountCheckInternal(t *testing.T) {
 			},
 			readyCount:         2,
 			desiredCount:       2,
-			wantedErrorMessage: new("shop/checkout has all 2 desired pods ready."),
+			wantedErrorMessage: new("shop/checkout has all 2 desired pods ready"),
 		},
 		{
 			name: "podCountIncreasedSuccess",
@@ -127,7 +127,7 @@ func Test_statusPodCountCheckInternal(t *testing.T) {
 				initialCount:      2,
 			},
 			readyCount:         2,
-			wantedErrorMessage: new("shop/checkout's pod count didn't increase. Initial count: 2, current count: 2."),
+			wantedErrorMessage: new("shop/checkout's pod count didn't increase"),
 		},
 		{
 			name: "podCountDecreasedSuccess",
@@ -145,7 +145,7 @@ func Test_statusPodCountCheckInternal(t *testing.T) {
 				initialCount:      2,
 			},
 			readyCount:         2,
-			wantedErrorMessage: new("shop/checkout's pod count didn't decrease. Initial count: 2, current count: 2."),
+			wantedErrorMessage: new("shop/checkout's pod count didn't decrease"),
 		},
 	}
 	for _, tt := range tests {

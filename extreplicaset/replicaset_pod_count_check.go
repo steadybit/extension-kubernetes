@@ -32,7 +32,7 @@ func NewReplicaSetPodCountCheckAction(k8s *client.Client) action_kit_sdk.Action[
 		GetDesiredAndCurrentPodCount: func(k8s *client.Client, namespace string, target string) (*int32, int32, error) {
 			rs := k8s.ReplicaSetByNamespaceAndName(namespace, target)
 			if rs == nil {
-				return nil, 0, extension_kit.ToError(fmt.Sprintf("ReplicaSet %s not found.", target), nil)
+				return nil, 0, extension_kit.ToError(fmt.Sprintf("ReplicaSet %s not found", target), nil)
 			}
 			return rs.Spec.Replicas, rs.Status.ReadyReplicas, nil
 		},

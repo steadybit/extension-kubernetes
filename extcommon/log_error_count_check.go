@@ -288,12 +288,12 @@ func (f LogErrorCountCheckAction) Prepare(_ context.Context, state *LogErrorCoun
 		errorPattern = DefaultLogErrorPattern
 	}
 	if _, err := regexp.Compile(errorPattern); err != nil {
-		return nil, extension_kit.ToError(fmt.Sprintf("Invalid error pattern '%s'.", errorPattern), err)
+		return nil, extension_kit.ToError(fmt.Sprintf("Invalid error pattern '%s'", errorPattern), err)
 	}
 	ignorePattern := strings.TrimSpace(extutil.ToString(request.Config["ignorePattern"]))
 	if ignorePattern != "" {
 		if _, err := regexp.Compile(ignorePattern); err != nil {
-			return nil, extension_kit.ToError(fmt.Sprintf("Invalid ignore pattern '%s'.", ignorePattern), err)
+			return nil, extension_kit.ToError(fmt.Sprintf("Invalid ignore pattern '%s'", ignorePattern), err)
 		}
 	}
 
@@ -303,12 +303,12 @@ func (f LogErrorCountCheckAction) Prepare(_ context.Context, state *LogErrorCoun
 		checkMode = LogErrorCountCheckModeNone
 	case LogErrorCountCheckModeNone, LogErrorCountCheckModeTotalExceeded, LogErrorCountCheckModePerPodExceeded:
 	default:
-		return nil, extension_kit.ToError(fmt.Sprintf("Unknown check mode '%s'.", checkMode), nil)
+		return nil, extension_kit.ToError(fmt.Sprintf("Unknown check mode '%s'", checkMode), nil)
 	}
 
 	maxErrorCount := int(extutil.ToInt64(request.Config["maxErrorCount"]))
 	if maxErrorCount < 0 {
-		return nil, extension_kit.ToError("Max error count must not be negative.", nil)
+		return nil, extension_kit.ToError("Max error count must not be negative", nil)
 	}
 
 	namespace := request.Target.Attributes["k8s.namespace"][0]
@@ -384,7 +384,8 @@ func (f LogErrorCountCheckAction) Status(_ context.Context, state *LogErrorCount
 	} else if completed && state.Incomplete && state.CheckMode != LogErrorCountCheckModeNone {
 		// Not all logs were counted, so a threshold that isn't exceeded doesn't prove anything.
 		result.Error = &action_kit_api.ActionKitError{
-			Title:  fmt.Sprintf("The error log count of %s/%s can't be verified: not all logs could be counted (see the warnings). %s.", state.Namespace, state.Target, summarizeLogCounts(state)),
+			Title:  fmt.Sprintf("The error log count of %s/%s can't be verified", state.Namespace, state.Target),
+			Detail: new(fmt.Sprintf("Not all logs could be counted (see the warnings). %s.", summarizeLogCounts(state))),
 			Status: extutil.Ptr(action_kit_api.Errored),
 		}
 	}
@@ -543,7 +544,7 @@ func evaluateLogErrorCount(state *LogErrorCountCheckState) *action_kit_api.Actio
 		}
 		if total > state.MaxErrorCount {
 			return &action_kit_api.ActionKitError{
-				Title:  fmt.Sprintf("%s/%s logged %d error lines, max allowed is %d.", state.Namespace, state.Target, total, state.MaxErrorCount),
+				Title:  fmt.Sprintf("%s/%s logged %d error lines, max allowed is %d", state.Namespace, state.Target, total, state.MaxErrorCount),
 				Status: extutil.Ptr(action_kit_api.Failed),
 			}
 		}
@@ -558,7 +559,8 @@ func evaluateLogErrorCount(state *LogErrorCountCheckState) *action_kit_api.Actio
 		if len(exceeded) > 0 {
 			sort.Strings(exceeded)
 			return &action_kit_api.ActionKitError{
-				Title:  fmt.Sprintf("%s/%s has pods with more than %d error log lines: %s.", state.Namespace, state.Target, state.MaxErrorCount, strings.Join(exceeded, ", ")),
+				Title:  fmt.Sprintf("%s/%s has pods with more than %d error log lines", state.Namespace, state.Target, state.MaxErrorCount),
+				Detail: new(fmt.Sprintf("Pods: %s.", strings.Join(exceeded, ", "))),
 				Status: extutil.Ptr(action_kit_api.Failed),
 			}
 		}
@@ -649,7 +651,7 @@ func NewWorkloadLogErrorCountCheckAction(k8s *client.Client, actionId, targetTyp
 		GetPods: func(k8s *client.Client, namespace string, target string) ([]*corev1.Pod, error) {
 			workload := getWorkload(k8s, namespace, target)
 			if workload == nil || reflect.ValueOf(workload).IsNil() {
-				return nil, extension_kit.ToError(fmt.Sprintf("%s %s not found.", kindLabel, target), nil)
+				return nil, extension_kit.ToError(fmt.Sprintf("%s %s not found", kindLabel, target), nil)
 			}
 			return k8s.PodsOfWorkload(workload.GetUID(), namespace, viaReplicaSets), nil
 		},

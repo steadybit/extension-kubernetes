@@ -167,7 +167,7 @@ func TestStatusCheckNodeCountAtFail(t *testing.T) {
 
 	// Then
 	require.True(t, result.Completed)
-	require.Equal(t, "test has not enough ready nodes.", result.Error.Title)
+	require.Equal(t, "test has not enough ready nodes", result.Error.Title)
 }
 
 func TestStatusCheckNodeCountDecreasedBySuccess(t *testing.T) {
@@ -268,7 +268,7 @@ func TestStatusCheckNodeCountDecreasedByFail(t *testing.T) {
 
 	// Then
 	require.True(t, result.Completed)
-	require.Equal(t, "test has 2 of desired 1 nodes ready.", result.Error.Title)
+	require.Equal(t, "test has 2 of desired 1 nodes ready", result.Error.Title)
 }
 
 func TestStatusCheckNodeCountIncreasedBySuccess(t *testing.T) {
@@ -369,5 +369,5 @@ func TestStatusCheckNodeCountIncreasedByFail(t *testing.T) {
 
 	// Then
 	require.True(t, result.Completed)
-	require.Equal(t, "test has only 1 of desired 2 nodes ready.", result.Error.Title)
+	require.Equal(t, "test has only 1 of desired 2 nodes ready", result.Error.Title)
 }

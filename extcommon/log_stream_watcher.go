@@ -61,7 +61,10 @@ func claimedLogStreamSlots(now time.Time) int {
 func reserveLogStreamSlots(executionId uuid.UUID, containers int, expires time.Time) error {
 	maxPerStep := extconfig.Config.LogErrorCountMaxContainersPerStep
 	if containers > maxPerStep {
-		return extension_kit.ToError(fmt.Sprintf("The target has %d containers, but the logs of at most %d containers can be followed per step. Narrow down the target selection or the container name, or raise the limit via STEADYBIT_EXTENSION_LOG_ERROR_COUNT_MAX_CONTAINERS_PER_STEP.", containers, maxPerStep), nil)
+		return &extension_kit.ExtensionError{
+			Title:  "Too many containers to follow",
+			Detail: new(fmt.Sprintf("The target has %d containers, but the logs of at most %d containers can be followed per step. Narrow down the target selection or the container name, or raise the limit via STEADYBIT_EXTENSION_LOG_ERROR_COUNT_MAX_CONTAINERS_PER_STEP.", containers, maxPerStep)),
+		}
 	}
 	logStreamSlots.Lock()
 	defer logStreamSlots.Unlock()
@@ -74,7 +77,10 @@ func reserveLogStreamSlots(executionId uuid.UUID, containers int, expires time.T
 		u = &logStreamSlotUsage{}
 	}
 	if used+containers > maxStreams {
-		return extension_kit.ToError(fmt.Sprintf("Following %d more containers would exceed the limit of %d concurrently followed containers (%d already in use by other steps). Raise the limit via STEADYBIT_EXTENSION_LOG_ERROR_COUNT_MAX_CONCURRENT_STREAMS.", containers, maxStreams, used), nil)
+		return &extension_kit.ExtensionError{
+			Title:  "Too many containers followed at once",
+			Detail: new(fmt.Sprintf("Following %d more containers would exceed the limit of %d concurrently followed containers (%d already in use by other steps). Raise the limit via STEADYBIT_EXTENSION_LOG_ERROR_COUNT_MAX_CONCURRENT_STREAMS.", containers, maxStreams, used)),
+		}
 	}
 	u.reserved = containers
 	u.expires = expires
@@ -246,12 +252,12 @@ func getOrCreateLogWatcher(state *LogErrorCountCheckState, streamer PodLogStream
 	}
 	errorMatcher, err := compileErrorMatcher(state.ErrorPattern)
 	if err != nil {
-		return nil, extension_kit.ToError("Invalid error pattern.", err)
+		return nil, extension_kit.ToError("Invalid error pattern", err)
 	}
 	var ignoreRegex *regexp.Regexp
 	if state.IgnorePattern != "" {
 		if ignoreRegex, err = regexp.Compile(state.IgnorePattern); err != nil {
-			return nil, extension_kit.ToError("Invalid ignore pattern.", err)
+			return nil, extension_kit.ToError("Invalid ignore pattern", err)
 		}
 	}
 	ctx, cancel := context.WithDeadline(context.Background(), state.End.Add(logStreamGracePeriod))

@@ -67,7 +67,7 @@ func (a KubectlAction) Prepare(ctx context.Context, state *KubectlActionState, r
 		if errors.As(err, &extensionError) {
 			return nil, extensionError
 		} else {
-			return nil, extension_kit.ToError("Failed to prepare settings.", err)
+			return nil, extension_kit.ToError("Failed to prepare settings", err)
 		}
 	}
 	state.Opts = *opts
@@ -84,7 +84,7 @@ func (a KubectlAction) Start(_ context.Context, state *KubectlActionState) (*act
 	state.CmdStateID = cmdState.Id
 	err := cmd.Start()
 	if err != nil {
-		return nil, extension_kit.ToError(fmt.Sprintf("Failed to %s.", state.Opts.LogActionName), err)
+		return nil, extension_kit.ToError(fmt.Sprintf("Failed to %s", state.Opts.LogActionName), err)
 	}
 
 	state.Pid = cmd.Process.Pid

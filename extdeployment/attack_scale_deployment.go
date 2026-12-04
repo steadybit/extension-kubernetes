@@ -79,15 +79,15 @@ func scaleDeployment() extcommon.KubectlOptsProvider {
 
 		var config ScaleDeploymentConfig
 		if err := extconversion.Convert(request.Config, &config); err != nil {
-			return nil, extension_kit.ToError("Failed to unmarshal the config.", err)
+			return nil, extension_kit.ToError("Failed to unmarshal the config", err)
 		}
 
 		deploymentDefinition := client.K8S.DeploymentByNamespaceAndName(namespace, deployment)
 		if deploymentDefinition == nil {
-			return nil, extension_kit.ToError(fmt.Sprintf("Failed to find deployment %s/%s.", namespace, deployment), nil)
+			return nil, extension_kit.ToError(fmt.Sprintf("Failed to find Deployment %s/%s", namespace, deployment), nil)
 		}
 		if deploymentDefinition.Spec.Replicas == nil {
-			return nil, extension_kit.ToError(fmt.Sprintf("Failed to find current replicaCount for deployment %s/%s.", namespace, deployment), nil)
+			return nil, extension_kit.ToError(fmt.Sprintf("Failed to find current replicaCount for Deployment %s/%s", namespace, deployment), nil)
 		}
 
 		oldReplicaCount := *deploymentDefinition.Spec.Replicas

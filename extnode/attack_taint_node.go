@@ -104,7 +104,7 @@ func taintNode() extcommon.KubectlOptsProvider {
 		nodeName := request.Target.Attributes["host.hostname"][0]
 		var config TaintNodeConfig
 		if err := extconversion.Convert(request.Config, &config); err != nil {
-			return nil, extension_kit.ToError("Failed to unmarshal the config.", err)
+			return nil, extension_kit.ToError("Failed to unmarshal the config", err)
 		}
 
 		taint := config.Key

@@ -101,6 +101,6 @@ func TestStatusCheckDaemonSetNotFound(t *testing.T) {
 	result, err := action.Status(context.Background(), &state)
 
 	// Then
-	require.EqualError(t, err, "DaemonSet xyz not found.")
+	require.EqualError(t, err, "DaemonSet xyz not found")
 	require.Nil(t, result)
 }

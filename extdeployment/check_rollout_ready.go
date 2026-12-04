@@ -85,7 +85,7 @@ func (f CheckDeploymentRolloutStatusAction) Describe() action_kit_api.ActionDesc
 func (f CheckDeploymentRolloutStatusAction) Prepare(_ context.Context, state *CheckDeploymentRolloutStatusState, request action_kit_api.PrepareActionRequestBody) (*action_kit_api.PrepareResult, error) {
 	var config CheckDeploymentRolloutConfig
 	if err := extconversion.Convert(request.Config, &config); err != nil {
-		return nil, extension_kit.ToError("Failed to unmarshal the config.", err)
+		return nil, extension_kit.ToError("Failed to unmarshal the config", err)
 	}
 
 	if config.Duration != 0 {
@@ -108,7 +108,7 @@ func (f CheckDeploymentRolloutStatusAction) Status(_ context.Context, state *Che
 		return new(action_kit_api.StatusResult{
 			Completed: true,
 			Error: new(action_kit_api.ActionKitError{
-				Title:  fmt.Sprintf("Timed out waiting for deployment '%s' in namespace '%s' to complete rollout", state.Deployment, state.Namespace),
+				Title:  fmt.Sprintf("Timed out waiting for Deployment '%s' in namespace '%s' to complete rollout", state.Deployment, state.Namespace),
 				Status: extutil.Ptr(action_kit_api.Failed),
 			}),
 		}), nil

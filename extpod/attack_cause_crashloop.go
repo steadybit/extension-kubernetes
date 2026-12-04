@@ -168,7 +168,7 @@ func (f CrashLoopAction) Describe() action_kit_api.ActionDescription {
 func (f CrashLoopAction) Prepare(_ context.Context, state *CrashLoopState, request action_kit_api.PrepareActionRequestBody) (*action_kit_api.PrepareResult, error) {
 	var config CrashLoopConfig
 	if err := extconversion.Convert(request.Config, &config); err != nil {
-		return nil, extension_kit.ToError("Failed to unmarshal the config.", err)
+		return nil, extension_kit.ToError("Failed to unmarshal the config", err)
 	}
 
 	namespace := request.Target.Attributes["k8s.namespace"][0]
@@ -178,20 +178,29 @@ func (f CrashLoopAction) Prepare(_ context.Context, state *CrashLoopState, reque
 		return nil, extension_kit.ToError(fmt.Sprintf("Pod %s not found in namespace %s", podName, namespace), nil)
 	}
 	if pod.Spec.HostPID {
-		return nil, extension_kit.ToError(fmt.Sprintf("Pod %s in namespace %s has hostPID enabled. This is not yet supported", podName, namespace), nil)
+		return nil, &extension_kit.ExtensionError{
+			Title:  "Pods with hostPID aren't supported",
+			Detail: new(fmt.Sprintf("Pod %s in namespace %s has hostPID enabled.", podName, namespace)),
+		}
 	}
 
 	if config.Container != "" && !slices.ContainsFunc(pod.Spec.Containers, func(c corev1.Container) bool { return c.Name == config.Container }) {
-		return nil, extension_kit.ToError(fmt.Sprintf("Container %s not found in pod specification %s", config.Container, podName), nil)
+		return nil, extension_kit.ToError(fmt.Sprintf("Container %s not found in Pod specification %s", config.Container, podName), nil)
 	}
 
 	if config.Signal != "" {
 		if !validSignal.MatchString(config.Signal) {
-			return nil, extension_kit.ToError(fmt.Sprintf("Invalid signal %q. Expected a signal number (e.g. 15) or name (e.g. SIGTERM).", config.Signal), nil)
+			return nil, &extension_kit.ExtensionError{
+				Title:  fmt.Sprintf("Invalid signal %q", config.Signal),
+				Detail: new("Expected a signal number (e.g. 15) or name (e.g. SIGTERM)."),
+			}
 		}
 		// PID 1 ignores SIGKILL and SIGSTOP sent from within its PID namespace.
 		if slices.Contains([]string{"9", "KILL", "19", "STOP"}, strings.TrimPrefix(strings.ToUpper(config.Signal), "SIG")) {
-			return nil, extension_kit.ToError(fmt.Sprintf("Signal %q is not allowed. SIGKILL and SIGSTOP cannot be used for this attack.", config.Signal), nil)
+			return nil, &extension_kit.ExtensionError{
+				Title:  fmt.Sprintf("Signal %q is not allowed", config.Signal),
+				Detail: new("SIGKILL and SIGSTOP cannot be used for this attack."),
+			}
 		}
 	}
 

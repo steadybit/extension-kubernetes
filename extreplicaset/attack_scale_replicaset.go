@@ -79,21 +79,24 @@ func scaleReplicaSet() extcommon.KubectlOptsProvider {
 
 		if workloadTypes, ok := request.Target.Attributes["k8s.workload-type"]; ok && len(workloadTypes) > 0 {
 			if workloadTypes[0] == "deployment" {
-				return nil, extension_kit.ToError("Scaling replicaSets controlled by deployments will have no effect. Please use the 'Scale Deployment' action instead.", nil)
+				return nil, &extension_kit.ExtensionError{
+					Title:  "ReplicaSet is controlled by a Deployment",
+					Detail: new("Scaling a ReplicaSet that a Deployment controls has no effect. Use the 'Scale Deployment' action instead."),
+				}
 			}
 		}
 
 		var config ScaleReplicaSetConfig
 		if err := extconversion.Convert(request.Config, &config); err != nil {
-			return nil, extension_kit.ToError("Failed to unmarshal the config.", err)
+			return nil, extension_kit.ToError("Failed to unmarshal the config", err)
 		}
 
 		replicasetDefinition := client.K8S.ReplicaSetByNamespaceAndName(namespace, replicaset)
 		if replicasetDefinition == nil {
-			return nil, extension_kit.ToError(fmt.Sprintf("Failed to find replicaset %s/%s.", namespace, replicaset), nil)
+			return nil, extension_kit.ToError(fmt.Sprintf("Failed to find ReplicaSet %s/%s", namespace, replicaset), nil)
 		}
 		if replicasetDefinition.Spec.Replicas == nil {
-			return nil, extension_kit.ToError(fmt.Sprintf("Failed to find current replicaCount for replicaset %s/%s.", namespace, replicaset), nil)
+			return nil, extension_kit.ToError(fmt.Sprintf("Failed to find current replicaCount for ReplicaSet %s/%s", namespace, replicaset), nil)
 		}
 
 		oldReplicaCount := *replicasetDefinition.Spec.Replicas

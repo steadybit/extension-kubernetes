@@ -93,7 +93,7 @@ func (f PodCountMetricsAction) Describe() action_kit_api.ActionDescription {
 func (f PodCountMetricsAction) Prepare(_ context.Context, state *PodCountMetricsState, request action_kit_api.PrepareActionRequestBody) (*action_kit_api.PrepareResult, error) {
 	var config PodCountMetricsConfig
 	if err := extconversion.Convert(request.Config, &config); err != nil {
-		return nil, extension_kit.ToError("Failed to unmarshal the config.", err)
+		return nil, extension_kit.ToError("Failed to unmarshal the config", err)
 	}
 	state.End = time.Now().Add(time.Millisecond * time.Duration(config.Duration))
 	state.LastMetrics = make(map[string]int32)

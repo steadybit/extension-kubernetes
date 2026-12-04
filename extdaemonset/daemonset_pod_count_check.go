@@ -32,7 +32,7 @@ func NewDaemonSetPodCountCheckAction(k8s *client.Client) action_kit_sdk.Action[e
 		GetDesiredAndCurrentPodCount: func(k8s *client.Client, namespace string, target string) (*int32, int32, error) {
 			d := k8s.DaemonSetByNamespaceAndName(namespace, target)
 			if d == nil {
-				return nil, 0, extension_kit.ToError(fmt.Sprintf("DaemonSet %s not found.", target), nil)
+				return nil, 0, extension_kit.ToError(fmt.Sprintf("DaemonSet %s not found", target), nil)
 			}
 			return new(d.Status.DesiredNumberScheduled), d.Status.NumberReady, nil
 		},
