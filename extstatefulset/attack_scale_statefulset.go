@@ -112,7 +112,7 @@ func scaleStatefulSet() extcommon.KubectlOptsProvider {
 			RollbackCommand: rollbackCommand,
 			LogTargetType:   "statefulSet",
 			LogTargetName:   fmt.Sprintf("%s/%s", namespace, statefulSet),
-			LogActionName:   "scale statefulSet",
+			LogActionName:   "scale StatefulSet",
 		}, nil
 	}
 }

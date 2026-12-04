@@ -118,7 +118,7 @@ func scaleArgoRollout() extcommon.KubectlOptsProvider {
 			RollbackCommand: rollbackCommand,
 			LogTargetType:   "argo-rollout",
 			LogTargetName:   fmt.Sprintf("%s/%s", namespace, rollout),
-			LogActionName:   "scale argo rollout",
+			LogActionName:   "scale Argo rollout",
 		}, nil
 	}
 }

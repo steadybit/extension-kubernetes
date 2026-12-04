@@ -10,6 +10,8 @@ import (
 	"os/exec"
 	"regexp"
 	"strings"
+	"unicode"
+	"unicode/utf8"
 
 	"github.com/rs/zerolog/log"
 	"github.com/steadybit/action-kit/go/action_kit_api/v2"
@@ -17,8 +19,6 @@ import (
 	extension_kit "github.com/steadybit/extension-kit"
 	"github.com/steadybit/extension-kit/extcmd"
 	"github.com/steadybit/extension-kit/extutil"
-	"golang.org/x/text/cases"
-	"golang.org/x/text/language"
 )
 
 // Base for actions executing a kubectl-command in the background, checking the state periodically and stopping the command and optionally rolling it back with another command.
@@ -77,7 +77,7 @@ func (a KubectlAction) Prepare(ctx context.Context, state *KubectlActionState, r
 func (a KubectlAction) Start(_ context.Context, state *KubectlActionState) (*action_kit_api.StartResult, error) {
 	log.Info().
 		Str(state.Opts.LogTargetType, state.Opts.LogTargetName).
-		Msgf("%s with command '%s'", cases.Title(language.Und).String(state.Opts.LogActionName), strings.Join(state.Opts.Command, " "))
+		Msgf("%s with command '%s'", upperFirst(state.Opts.LogActionName), strings.Join(state.Opts.Command, " "))
 	cmd := exec.Command(state.Opts.Command[0], state.Opts.Command[1:]...)
 
 	cmdState := extcmd.NewCmdState(cmd)
@@ -122,10 +122,10 @@ func (a KubectlAction) Status(_ context.Context, state *KubectlActionState) (*ac
 		if exitCode == -1 {
 			log.Debug().
 				Str(state.Opts.LogTargetType, state.Opts.LogTargetName).
-				Msgf("%s still running", cases.Title(language.Und).String(state.Opts.LogActionName))
+				Msgf("%s still running", upperFirst(state.Opts.LogActionName))
 			messages = append(messages, action_kit_api.Message{
 				Level:   extutil.Ptr(action_kit_api.Debug),
-				Message: fmt.Sprintf("%s '%s' still running", cases.Title(language.Und).String(state.Opts.LogActionName), state.Opts.LogTargetName),
+				Message: fmt.Sprintf("%s '%s' still running", upperFirst(state.Opts.LogActionName), state.Opts.LogTargetName),
 			})
 		} else if exitCode == 0 {
 			log.Info().
@@ -133,7 +133,7 @@ func (a KubectlAction) Status(_ context.Context, state *KubectlActionState) (*ac
 				Msgf("%s completed successfully", state.Opts.LogActionName)
 			messages = append(messages, action_kit_api.Message{
 				Level:   extutil.Ptr(action_kit_api.Info),
-				Message: fmt.Sprintf("%s '%s' completed successfully", cases.Title(language.Und).String(state.Opts.LogActionName), state.Opts.LogTargetName),
+				Message: fmt.Sprintf("%s '%s' completed successfully", upperFirst(state.Opts.LogActionName), state.Opts.LogTargetName),
 			})
 			state.CommandCompleted = true
 			if !hasDuration(&a.Description) {
@@ -253,10 +253,19 @@ func (a KubectlAction) Stop(_ context.Context, state *KubectlActionState) (*acti
 	messages := make([]action_kit_api.Message, 0)
 	messages = append(messages, action_kit_api.Message{
 		Level:   extutil.Ptr(action_kit_api.Info),
-		Message: fmt.Sprintf("%s '%s' successfully stopped.", cases.Title(language.Und).String(state.Opts.LogActionName), state.Opts.LogTargetName),
+		Message: fmt.Sprintf("%s '%s' successfully stopped.", upperFirst(state.Opts.LogActionName), state.Opts.LogTargetName),
 	})
 
 	return &action_kit_api.StopResult{
 		Messages: new(messages),
 	}, nil
+}
+
+// upperFirst capitalizes only the first letter, so action names in run messages stay sentence case
+// ("Scale ReplicaSet 'shop/checkout' completed successfully").
+func upperFirst(s string) string {
+	for i, r := range s {
+		return string(unicode.ToUpper(r)) + s[i+utf8.RuneLen(r):]
+	}
+	return s
 }

@@ -121,7 +121,7 @@ func scaleReplicaSet() extcommon.KubectlOptsProvider {
 			RollbackCommand: rollbackCommand,
 			LogTargetType:   "replicaset",
 			LogTargetName:   fmt.Sprintf("%s/%s", namespace, replicaset),
-			LogActionName:   "scale replicaset",
+			LogActionName:   "scale ReplicaSet",
 		}, nil
 	}
 }
