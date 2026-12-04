@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- chore: deprecate HAProxy Delay Traffic and HAProxy Block Traffic; they support the HAProxy Kubernetes Ingress Controller up to 3.2.x, 3.4.0 and later are not supported and support is not planned; both actions will be removed in a future release
+
 ## v2.7.5
 
 - build(deps): bump github.com/KimMachineGun/automemlimit
