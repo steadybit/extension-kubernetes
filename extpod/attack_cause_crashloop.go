@@ -340,7 +340,7 @@ var runCommand = func(ctx context.Context, name string, args ...string) ([]byte,
 func runKubectlExec(ctx context.Context, namespace, podName, containerName string, kubeExecCmd []string) error {
 	cmd := append([]string{"kubectl", "exec", podName, "-c", containerName, "-n", namespace, "--"}, kubeExecCmd...)
 
-	log.Info().Msgf("Killing container %s in pod %s with command '%s'", containerName, podName, strings.Join(cmd, " "))
+	log.Debug().Msgf("Killing container %s in pod %s with command '%s'", containerName, podName, strings.Join(cmd, " "))
 
 	if out, err := runCommand(ctx, cmd[0], cmd[1:]...); err != nil {
 		if containerGone.Match(out) {

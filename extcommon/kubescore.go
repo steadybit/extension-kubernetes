@@ -6,6 +6,7 @@ package extcommon
 import (
 	"runtime/debug"
 	"strconv"
+	"sync/atomic"
 	"time"
 
 	"github.com/rs/zerolog/log"
@@ -228,6 +229,9 @@ func addSimpleScore(scores []scorecard.TestScore, attributes map[string][]string
 
 var lastPanicLog = time.Now().Add(-100 * time.Minute)
 
+// lastScoreErrorLog holds the UnixNano time the kube-score error was last logged at error level.
+var lastScoreErrorLog atomic.Int64
+
 func getScores(inputs []kubeScoreInput) []scorecard.TestScore {
 	defer func() {
 		if err := recover(); err != nil {
@@ -265,7 +269,13 @@ func getKubeScoreCardForObjects(kubeObjects ks.AllTypes) *scorecard.Scorecard {
 
 	scoreCard, err := score.Score(kubeObjects, allChecks, runCnf)
 	if err != nil {
-		log.Error().Err(err).Msg("failed to run kubescore")
+		// Runs on every discovery cycle: log the error at most every 5 minutes, otherwise at debug level.
+		event := log.Debug()
+		now := time.Now().UnixNano()
+		if last := lastScoreErrorLog.Load(); now-last >= int64(5*time.Minute) && lastScoreErrorLog.CompareAndSwap(last, now) {
+			event = log.Error()
+		}
+		event.Err(err).Msg("failed to run kubescore. This message is logged at most every 5 minutes.")
 		return nil
 	}
 	return scoreCard
