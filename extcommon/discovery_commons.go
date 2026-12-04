@@ -27,15 +27,18 @@ var tooManyPodsAttributes = map[string][]string{
 }
 
 func GetPodBasedAttributes(ownerType string, owner metav1.ObjectMeta, pods []*v1.Pod, nodes []*v1.Node) map[string][]string {
+	warnKey := ownerType + "/" + owner.Namespace + "/" + owner.Name
 	if len(pods) > extconfig.Config.DiscoveryMaxPodCount {
-		// Runs on every discovery cycle: warn once per owner, afterwards only at debug level.
+		// Runs on every discovery cycle: warn once while the owner stays over the limit, afterwards only at debug level.
 		event := log.Debug()
-		if _, seen := tooManyPodsWarned.LoadOrStore(ownerType+"/"+owner.Namespace+"/"+owner.Name, struct{}{}); !seen {
+		if _, seen := tooManyPodsWarned.LoadOrStore(warnKey, struct{}{}); !seen {
 			event = log.Warn()
 		}
 		event.Msgf("%s %s/%s has more than %d pods. Not listing pods, containers and hosts for this %s", ownerType, owner.Namespace, owner.Name, extconfig.Config.DiscoveryMaxPodCount, ownerType)
 		return tooManyPodsAttributes
 	}
+	// Back under the limit: warn again if it goes over the limit later.
+	tooManyPodsWarned.Delete(warnKey)
 
 	if len(pods) == 0 {
 		return nil
