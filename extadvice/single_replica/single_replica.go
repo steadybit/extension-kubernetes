@@ -45,7 +45,7 @@ func GetAdviceDescriptionSingleReplica() advice_kit_api.AdviceDefinition {
 					{
 						Id:                 "com.steadybit.extension_kubernetes.k8s-single-replica.experiment-1",
 						Type:               "EXPERIMENT",
-						Name:               "Single Pod Failure",
+						Name:               "Single pod failure",
 						ShortDescription:   "In case one pod of ${target.attr('steadybit.label')} fails, Kubernetes manages this accordingly by routing the traffic to the other pods within expected failure rates.",
 						ExperimentTemplate: new(advice_kit_api.ExperimentTemplate(advice_common.ReadAdviceFile(SingleReplicaContent, "experiment_pod_failure.json.ftl"))),
 					},

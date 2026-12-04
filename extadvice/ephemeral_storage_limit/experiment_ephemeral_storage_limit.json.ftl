@@ -1,5 +1,5 @@
 {
-	"templateTitle": "Ephemeral Storage Overload",
+	"templateTitle": "Ephemeral storage overload",
 	"templateDescription": "Check what happens when exceeding ephemeral storage. Are all Kubernetes resources working properly, failing gracefully, or raising a monitor alert?",
 	"placeholders": [
 		<#if target.attr('service.id')?? && target.attr('service.id') != '<unknown>'>
@@ -371,7 +371,7 @@
           "parameters": {
             "duration": "150s"
           },
-          "customLabel": "Show Pod Count Metrics for the cluster",
+          "customLabel": "Show pod count metrics for the cluster",
           "actionType": "com.steadybit.extension_kubernetes.pod_count_metric",
           "radius": {
             "targetType": "com.steadybit.extension_kubernetes.kubernetes-cluster",

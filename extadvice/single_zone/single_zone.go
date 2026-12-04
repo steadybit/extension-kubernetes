@@ -47,7 +47,7 @@ func GetAdviceDescriptionSingleZone() advice_kit_api.AdviceDefinition {
 					{
 						Id:                 "com.steadybit.extension_kubernetes.single-zone.experiment-1",
 						Type:               "EXPERIMENT",
-						Name:               "Availability Zone Outage",
+						Name:               "Availability zone outage",
 						ShortDescription:   "When a single zone fails, there are still pods of ${target.attr('steadybit.label')} ready to continue providing offered features.",
 						ExperimentTemplate: new(advice_kit_api.ExperimentTemplate(advice_common.ReadAdviceFile(SingleZoneContent, "experiment_zone_outage.json.ftl"))),
 					},

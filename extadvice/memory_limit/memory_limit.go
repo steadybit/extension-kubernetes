@@ -47,7 +47,7 @@ func GetAdviceDescriptionMemoryLimit() advice_kit_api.AdviceDefinition {
 					{
 						Id:                 "com.steadybit.extension_kubernetes.k8s-memory-limit.experiment-1",
 						Type:               "EXPERIMENT",
-						Name:               "Memory Overload",
+						Name:               "Memory overload",
 						ShortDescription:   "Check how ${target.attr('steadybit.label')} behaves when running at the memory limit and whether your remaining Kubernetes resources at the host function properly.",
 						ExperimentTemplate: new(advice_kit_api.ExperimentTemplate(advice_common.ReadAdviceFile(MemoryLimitContent, "experiment_memory_limit.json.ftl"))),
 					},

@@ -21,7 +21,7 @@ spec:
           ephemeral-storage: "4Gi"
 ```
 
-### Read More
+### Read more
 [Kubernetes Documentation - Managing Container Resources](https://kubernetes.io/docs/concepts/configuration/manage-resources-containers/)
 
 ---

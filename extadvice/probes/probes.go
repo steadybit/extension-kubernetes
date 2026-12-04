@@ -47,7 +47,7 @@ func GetAdviceDescriptionProbes() advice_kit_api.AdviceDefinition {
 					{
 						Id:                 "com.steadybit.extension_kubernetes.k8s-probes.experiment-1",
 						Type:               "EXPERIMENT",
-						Name:               "Container's Unhealthiness Is Detected Within Expected Failure Rates",
+						Name:               "Container's unhealthiness is detected within expected failure rates",
 						ShortDescription:   "Verify that Kubernetes can detect an unhealthy container of ${target.attr('steadybit.label')}, restarts the container, and routes traffic afterward within the expected failure rates.",
 						ExperimentTemplate: new(advice_kit_api.ExperimentTemplate(advice_common.ReadAdviceFile(ProbesContent, "experiment_pod_lifecycle.json.ftl"))),
 					},

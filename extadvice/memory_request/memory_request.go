@@ -47,7 +47,7 @@ func GetAdviceDescriptionMemoryRequest() advice_kit_api.AdviceDefinition {
 					{
 						Id:               MemoryRequestID + ".validation.1",
 						Type:             "TEXT",
-						Name:             "Requested Memory resources are reasonable",
+						Name:             "Requested memory resources are reasonable",
 						ShortDescription: "I confirm that the requested memory resources are reasonable to avoid overcommitment of resources and optimize scheduling of workload resources.",
 						Description:      new(advice_common.ReadAdviceFile(MemoryRequestContent, "validation_1_description.md")),
 					},

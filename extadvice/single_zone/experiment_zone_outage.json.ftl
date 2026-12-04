@@ -173,7 +173,7 @@
           "parameters": {
             "duration": "20s"
           },
-          "customLabel": "Wait for Zone outage"
+          "customLabel": "Wait for zone outage"
         },
         {
           "type": "action",
@@ -233,7 +233,7 @@
             "duration": "60s",
             "podCountCheckMode": "podCountEqualsDesiredCount"
           },
-          "customLabel": "THEN: After Zone outage, all pods become ready again within 60s",
+          "customLabel": "THEN: After zone outage, all pods become ready again within 60s",
           "actionType": "<#if target.id.type=='com.steadybit.extension_kubernetes.kubernetes-deployment'>com.steadybit.extension_kubernetes.pod_count_check<#elseif target.id.type=='com.steadybit.extension_kubernetes.kubernetes-statefulset'>com.steadybit.extension_kubernetes.pod_count_check_statefulset<#else>com.steadybit.extension_kubernetes.pod_count_check_daemonset</#if>",
           "radius": {
             "targetType": "${target.id.type}",
@@ -283,7 +283,7 @@
           "parameters": {
             "duration": "20s"
           },
-          "customLabel": "Wait for Zone outage"
+          "customLabel": "Wait for zone outage"
         },
         {
           "type": "action",
@@ -371,7 +371,7 @@
           "parameters": {
             "duration": "140s"
           },
-          "customLabel": "Show Pod Count Metrics for the cluster",
+          "customLabel": "Show pod count metrics for the cluster",
           "actionType": "com.steadybit.extension_kubernetes.pod_count_metric",
           "radius": {
             "targetType": "com.steadybit.extension_kubernetes.kubernetes-cluster",

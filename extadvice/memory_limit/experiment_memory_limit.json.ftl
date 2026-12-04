@@ -1,5 +1,5 @@
 {
-	"templateTitle": "Memory Overload",
+	"templateTitle": "Memory overload",
 	"templateDescription": "Check what happens when filling memory resources. Are all Kubernetes resources working properly, failing gracefully, scaling up, or raising a monitor alert?",
 	"placeholders": [
 	<#if target.attr('service.id')?? && target.attr('service.id') != '<unknown>'>
@@ -138,7 +138,7 @@
           "parameters": {
             "duration": "40s"
           },
-					"customLabel": "Wait for Memory fill"
+					"customLabel": "Wait for memory fill"
         },
         {
           "type": "action",
@@ -150,7 +150,7 @@
             "duration": "60s",
             "failOnOomKill": false
           },
-          "customLabel": "WHEN: Filling Memory of ${target.attr('steadybit.label')}",
+          "customLabel": "WHEN: Filling memory of ${target.attr('steadybit.label')}",
           "actionType": "com.steadybit.extension_container.fill_mem",
           "radius": {
             "targetType": "com.steadybit.extension_container.container",
@@ -223,7 +223,7 @@
           "parameters": {
             "duration": "160s"
           },
-          "customLabel": "Show Pod Count Metrics for the cluster",
+          "customLabel": "Show pod count metrics for the cluster",
           "actionType": "com.steadybit.extension_kubernetes.pod_count_metric",
           "radius": {
             "targetType": "com.steadybit.extension_kubernetes.kubernetes-cluster",
