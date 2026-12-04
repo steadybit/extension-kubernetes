@@ -32,14 +32,29 @@ tidy:
 	go fmt ./...
 	go mod tidy -v
 
-## audit: run quality control checks
+## audit: run quality control checks - in CI the e2e tests run separately (see e2e-test)
 .PHONY: audit
 audit:
 	gofmt -l .
 	go vet ./...
 	go run honnef.co/go/tools/cmd/staticcheck@latest -checks=all,-SA1019,-ST1000,-U1000,-ST1003 ./...
+ifeq ($(CI), true)
+	go test -timeout 45m -race -vet=off -coverprofile=coverage.out $(shell go list ./... | grep -v /e2e)
+else
 	go test -timeout 45m -race -vet=off -coverprofile=coverage.out ./...
+endif
 	go mod verify
+
+## e2e-test: run the e2e tests. In CI, E2E_RUNTIMES names the one test to run (TestWithMinikube or
+## TestWithMinikubeViaRole), so both run in parallel jobs, each keeping its own coverage file.
+.PHONY: e2e-test
+e2e-test:
+ifdef E2E_RUNTIMES
+	go test -timeout 45m -race -vet=off -run '^$(E2E_RUNTIMES)$$' ./e2e/...
+	mv e2e/e2e-coverage-docker.out e2e/e2e-coverage-$(E2E_RUNTIMES).out
+else
+	go test -timeout 45m -race -vet=off ./e2e/...
+endif
 
 ## charttesting: Run Helm chart unit tests
 .PHONY: charttesting
