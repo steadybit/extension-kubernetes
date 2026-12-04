@@ -43,7 +43,7 @@ func getSetImageDescription() action_kit_api.ActionDescription {
 			SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 				{
 					Label:       "Deployment",
-					Description: new("Find deployment by cluster, namespace, and name."),
+					Description: new("Find deployment by cluster, namespace, and name"),
 					Query:       "k8s.cluster-name=\"\" AND k8s.namespace=\"\" AND k8s.deployment=\"\"",
 				},
 			}),

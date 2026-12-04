@@ -59,7 +59,7 @@ func (f CheckDeploymentRolloutStatusAction) Describe() action_kit_api.ActionDesc
 			SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 				{
 					Label:       "Deployment",
-					Description: new("Find deployment by cluster, namespace and deployment."),
+					Description: new("Find deployment by cluster, namespace and deployment"),
 					Query:       "k8s.cluster-name=\"\" AND k8s.namespace=\"\" AND k8s.deployment=\"\"",
 				},
 			}),

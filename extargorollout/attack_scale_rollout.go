@@ -41,7 +41,7 @@ func getScaleArgoRolloutDescription() action_kit_api.ActionDescription {
 			SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 				{
 					Label:       "Argo rollout",
-					Description: new("Find Argo rollout by cluster, namespace and rollout."),
+					Description: new("Find Argo rollout by cluster, namespace and rollout"),
 					Query:       "k8s.cluster-name=\"\" AND k8s.namespace=\"\" AND k8s.argo-rollout=\"\"",
 				},
 			}),

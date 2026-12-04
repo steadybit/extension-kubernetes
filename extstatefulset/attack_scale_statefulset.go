@@ -40,7 +40,7 @@ func getScaleStatefulSetDescription() action_kit_api.ActionDescription {
 			SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 				{
 					Label:       "StatefulSet",
-					Description: new("Find StatefulSet by cluster, namespace and StatefulSet."),
+					Description: new("Find StatefulSet by cluster, namespace and StatefulSet"),
 					Query:       "k8s.cluster-name=\"\" AND k8s.namespace=\"\" AND k8s.statefulset=\"\"",
 				},
 			}),

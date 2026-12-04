@@ -16,17 +16,17 @@ var (
 		SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 			{
 				Label:       "Kubernetes deployment",
-				Description: new("Find pods by cluster, namespace and deployment."),
+				Description: new("Find pods by cluster, namespace and deployment"),
 				Query:       "k8s.cluster-name=\"\" AND k8s.namespace=\"\" AND k8s.deployment=\"\"",
 			},
 			{
 				Label:       "Kubernetes StatefulSet",
-				Description: new("Find pods by cluster, namespace and StatefulSet."),
+				Description: new("Find pods by cluster, namespace and StatefulSet"),
 				Query:       "k8s.cluster-name=\"\" and k8s.namespace=\"\" and k8s.statefulset=\"\"",
 			},
 			{
 				Label:       "Kubernetes DaemonSet",
-				Description: new("Find pods by cluster, namespace and DaemonSet."),
+				Description: new("Find pods by cluster, namespace and DaemonSet"),
 				Query:       "k8s.cluster-name=\"\" and k8s.namespace=\"\" and k8s.daemonset=\"\"",
 			},
 		}),

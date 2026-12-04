@@ -154,7 +154,7 @@ func getCommonActionDescription(id, label, description string) action_kit_api.Ac
 			SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 				{
 					Label:       "HTTP route",
-					Description: new("Find HTTP route by cluster, namespace and route name."),
+					Description: new("Find HTTP route by cluster, namespace and route name"),
 					Query:       "k8s.cluster-name=\"\" AND k8s.namespace=\"\" AND k8s.envoy-gateway.http-route=\"\"",
 				},
 			}),

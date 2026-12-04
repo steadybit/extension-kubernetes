@@ -66,7 +66,7 @@ func (f K8sEventsAction) Describe() action_kit_api.ActionDescription {
 			SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 				{
 					Label:       "Cluster name",
-					Description: new("Find cluster by name."),
+					Description: new("Find cluster by name"),
 					Query:       "k8s.cluster-name=\"\"",
 				},
 			}),
