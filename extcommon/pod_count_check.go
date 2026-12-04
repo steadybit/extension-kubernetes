@@ -91,8 +91,8 @@ func (f PodCountCheckAction) NewEmptyState() PodCountCheckState {
 func (f PodCountCheckAction) Describe() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          f.ActionId,
-		Label:       f.TargetTypeLabel + " Pod Count",
-		Description: "Verify " + f.TargetTypeLabel + " pod counts",
+		Label:       f.TargetTypeLabel + " pod count",
+		Description: "Verify " + f.TargetTypeLabel + " pod counts.",
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:        new("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0xMiA1LjY2MjY4QzEzLjU3IDUuNjYyNjggMTUgNi4yNjI2OCAxNi4wNyA3LjI1MjY4TDE5LjUgNS4zNTI2OEwxOS41IDUuMzUyNjZDMTkuNDMgNS4zMTI2NyAxOS4zNiA1LjI3MjY4IDE5LjI5IDUuMjQyNjhMMTMuMDggMi4yOTI2OEMxMi4yNSAxLjg5MjY4IDExLjI3IDEuOTAyNjggMTAuNDUgMi4zMjI2OEw0LjY2MDAyIDUuMjIyNjhDNC42MDkwMyA1LjI0NDU0IDQuNTYzMzUgNS4yNzE2OSA0LjUxNTI0IDUuMzAwMjlMNC41MTUyMiA1LjMwMDNDNC40OTcyOSA1LjMxMDk2IDQuNDc5MDMgNS4zMjE4MiA0LjQ2MDAyIDUuMzMyNjhMNy45MzAwMiA3LjI2MjY4QzkuMDAwMDIgNi4yNzI2OCAxMC40MyA1LjY3MjY4IDEyIDUuNjcyNjhWNS42NjI2OFpNNi42OSA4Ljg2MjY4QzYuMjUwNzIgOS42OTEzMiA2LjAwMDgyIDEwLjY0OTUgNiAxMS42NTc3TDYgMTEuNjUyN1YxMS42NjI3TDYgMTEuNjU3N0M2LjAwMjQyIDE0LjYzNTQgOC4xNjE1OSAxNy4wOTMgMTEgMTcuNTcyN1YyMS4yMTI3QzEwLjgxIDIxLjE2MjcgMTAuNjMgMjEuMDkyNyAxMC40NSAyMS4wMDI3TDQuNjYgMTguMTAyN0MzLjY0IDE3LjU5MjcgMyAxNi41NjI3IDMgMTUuNDIyN1Y3LjkwMjY4QzMgNy41NjI2OCAzLjA2IDcuMjIyNjggMy4xNyA2LjkwMjY4TDYuNjkgOC44NjI2OFpNMjAuODA1IDYuOTE1NDZMMjAuODEgNi45MTI2OEwyMC44IDYuOTAyNjhMMjAuODA1IDYuOTE1NDZaTTIwLjgwNSA2LjkxNTQ2TDE3LjMgOC44NjI2OEMxNy43NCA5LjcwMjY4IDE3Ljk5IDEwLjY1MjcgMTcuOTkgMTEuNjYyN0MxNy45OSAxNC42MzI3IDE1LjgzIDE3LjEwMjcgMTIuOTkgMTcuNTgyN1YyMS4wNzI3QzEyLjk5IDIxLjA3MjcgMTMuMDQgMjEuMDUyNyAxMy4wNyAyMS4wMzI3TDE5LjI4IDE4LjA4MjdDMjAuMzMgMTcuNTgyNyAyMC45OSAxNi41MzI3IDIwLjk5IDE1LjM3MjdWNy45NDI2OEMyMC45OSA3LjU4NzMzIDIwLjkzMTUgNy4yNDE3MSAyMC44MDUgNi45MTU0NlpNMTQgOS42ODI2OEMxNC4yNyA5LjQwMjY4IDE0LjcxIDkuMzkyNjggMTQuOTkgOS42NjI2OEwxNC45OCA5LjY1MjY4QzE1LjI2IDkuOTIyNjggMTUuMjcgMTAuMzYyNyAxNSAxMC42NDI3TDExLjY2IDE0LjE0MjdDMTEuNTMgMTQuMjcyNyAxMS4zNSAxNC4zNTI3IDExLjE2IDE0LjM1MjdDMTAuOTcgMTQuMzUyNyAxMC43OSAxNC4yODI3IDEwLjY2IDE0LjE0MjdMOSAxMi4zOTI3QzguNzQgMTIuMTEyNyA4Ljc0IDExLjY3MjcgOS4wMiAxMS40MDI3QzkuMyAxMS4xNDI3IDkuNzQgMTEuMTQyNyAxMC4wMSAxMS40MjI3TDExLjE3IDEyLjY1MjdMMTQgOS42ODI2OFoiIGZpbGw9IiMxRDI2MzIiLz4KPC9zdmc+Cg=="),
 		Technology:  new("Kubernetes"),
@@ -108,7 +108,7 @@ func (f PodCountCheckAction) Describe() action_kit_api.ActionDescription {
 			{
 				Name:         "duration",
 				Label:        "Duration",
-				Description:  new("How long should the check run for the specified pod count."),
+				Description:  new("How long should the check run for the specified pod count?"),
 				Type:         action_kit_api.ActionParameterTypeDuration,
 				DefaultValue: new("10s"),
 				Order:        new(1),
@@ -117,45 +117,45 @@ func (f PodCountCheckAction) Describe() action_kit_api.ActionDescription {
 			{
 				Name:         "podCountCheckMode",
 				Label:        "Pod count",
-				Description:  new("How many pods are required to let the check pass."),
+				Description:  new("How many pods are required to let the check pass?"),
 				Type:         action_kit_api.ActionParameterTypeString,
 				DefaultValue: new("podCountEqualsDesiredCount"),
 				Order:        new(2),
 				Required:     new(true),
 				Options: new([]action_kit_api.ParameterOption{
 					action_kit_api.ExplicitParameterOption{
-						Label: "ready count > 0",
+						Label: "Ready count > 0",
 						Value: string(PodCountMin1),
 					},
 					action_kit_api.ExplicitParameterOption{
-						Label: "ready count = 0",
+						Label: "Ready count = 0",
 						Value: string(PodCountEquals0),
 					},
 					action_kit_api.ExplicitParameterOption{
-						Label: "ready count = desired count",
+						Label: "Ready count = desired count",
 						Value: string(PodCountEqualsDesiredCount),
 					},
 					action_kit_api.ExplicitParameterOption{
-						Label: "ready count >= desired count",
+						Label: "Ready count >= desired count",
 						Value: string(PodCountGreaterEqualsDesiredCount),
 					},
 					action_kit_api.ExplicitParameterOption{
-						Label: "ready count < desired count",
+						Label: "Ready count < desired count",
 						Value: string(PodCountLessThanDesiredCount),
 					},
 					action_kit_api.ExplicitParameterOption{
-						Label: "actual count increases",
+						Label: "Actual count increases",
 						Value: string(PodCountIncreased),
 					},
 					action_kit_api.ExplicitParameterOption{
-						Label: "actual count decreases",
+						Label: "Actual count decreases",
 						Value: string(PodCountDecreased),
 					},
 				}),
 			},
 			{
 				Name:         "statusCheckMode",
-				Label:        "Status Check Mode",
+				Label:        "Status check mode",
 				Description:  new("How often should the status be expected? At least once: the condition has to be fulfilled at least once within the given duration. All the time: the condition has to be fulfilled during the complete duration."),
 				Type:         action_kit_api.ActionParameterTypeString,
 				DefaultValue: new(string(StatusCheckModeAtLeastOnce)),
@@ -199,7 +199,7 @@ func (f PodCountCheckAction) Describe() action_kit_api.ActionDescription {
 func (f PodCountCheckAction) Prepare(_ context.Context, state *PodCountCheckState, request action_kit_api.PrepareActionRequestBody) (*action_kit_api.PrepareResult, error) {
 	var config PodCountCheckConfig
 	if err := extconversion.Convert(request.Config, &config); err != nil {
-		return nil, extension_kit.ToError("Failed to unmarshal the config.", err)
+		return nil, extension_kit.ToError("Failed to unmarshal the config", err)
 	}
 
 	namespace := request.Target.Attributes["k8s.namespace"][0]
@@ -267,49 +267,51 @@ func (f PodCountCheckAction) Status(_ context.Context, state *PodCountCheckState
 	case PodCountMin1:
 		if !(readyCount >= 1) {
 			checkError = new(action_kit_api.ActionKitError{
-				Title:  fmt.Sprintf("%s/%s has no ready pods.", state.Namespace, state.Target),
+				Title:  fmt.Sprintf("%s/%s has no ready pods", state.Namespace, state.Target),
 				Status: extutil.Ptr(action_kit_api.Failed),
 			})
 		}
 	case PodCountEquals0:
 		if !(readyCount == 0) {
 			checkError = new(action_kit_api.ActionKitError{
-				Title:  fmt.Sprintf("%s/%s has %d ready pods, expected 0.", state.Namespace, state.Target, readyCount),
+				Title:  fmt.Sprintf("%s/%s has %d ready pods, expected 0", state.Namespace, state.Target, readyCount),
 				Status: extutil.Ptr(action_kit_api.Failed),
 			})
 		}
 	case PodCountEqualsDesiredCount:
 		if !(readyCount == desiredCount) {
 			checkError = new(action_kit_api.ActionKitError{
-				Title:  fmt.Sprintf("%s/%s has %d of desired %d pods ready.", state.Namespace, state.Target, readyCount, desiredCount),
+				Title:  fmt.Sprintf("%s/%s has %d of desired %d pods ready", state.Namespace, state.Target, readyCount, desiredCount),
 				Status: extutil.Ptr(action_kit_api.Failed),
 			})
 		}
 	case PodCountGreaterEqualsDesiredCount:
 		if !(readyCount >= desiredCount) {
 			checkError = new(action_kit_api.ActionKitError{
-				Title:  fmt.Sprintf("%s/%s has %d of desired %d pods ready.", state.Namespace, state.Target, readyCount, desiredCount),
+				Title:  fmt.Sprintf("%s/%s has %d of desired %d pods ready", state.Namespace, state.Target, readyCount, desiredCount),
 				Status: extutil.Ptr(action_kit_api.Failed),
 			})
 		}
 	case PodCountLessThanDesiredCount:
 		if !(readyCount < desiredCount) {
 			checkError = new(action_kit_api.ActionKitError{
-				Title:  fmt.Sprintf("%s/%s has all %d desired pods ready.", state.Namespace, state.Target, desiredCount),
+				Title:  fmt.Sprintf("%s/%s has all %d desired pods ready", state.Namespace, state.Target, desiredCount),
 				Status: extutil.Ptr(action_kit_api.Failed),
 			})
 		}
 	case PodCountDecreased:
 		if !(readyCount < state.InitialCount) {
 			checkError = new(action_kit_api.ActionKitError{
-				Title:  fmt.Sprintf("%s/%s's pod count didn't decrease. Initial count: %d, current count: %d.", state.Namespace, state.Target, state.InitialCount, readyCount),
+				Title:  fmt.Sprintf("%s/%s's pod count didn't decrease", state.Namespace, state.Target),
+				Detail: new(fmt.Sprintf("Initial count: %d, current count: %d.", state.InitialCount, readyCount)),
 				Status: extutil.Ptr(action_kit_api.Failed),
 			})
 		}
 	case PodCountIncreased:
 		if !(readyCount > state.InitialCount) {
 			checkError = new(action_kit_api.ActionKitError{
-				Title:  fmt.Sprintf("%s/%s's pod count didn't increase. Initial count: %d, current count: %d.", state.Namespace, state.Target, state.InitialCount, readyCount),
+				Title:  fmt.Sprintf("%s/%s's pod count didn't increase", state.Namespace, state.Target),
+				Detail: new(fmt.Sprintf("Initial count: %d, current count: %d.", state.InitialCount, readyCount)),
 				Status: extutil.Ptr(action_kit_api.Failed),
 			})
 		}

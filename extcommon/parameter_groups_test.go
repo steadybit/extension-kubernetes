@@ -60,7 +60,7 @@ func definedGroups(desc action_kit_api.ActionDescription) []string {
 	return names
 }
 
-// assertNoAdvancedWithoutGroup checks that no advanced parameter relies on the platform fallback for "Additional Settings".
+// assertNoAdvancedWithoutGroup checks that no advanced parameter relies on the platform fallback for "Additional settings".
 func assertNoAdvancedWithoutGroup(t *testing.T, desc action_kit_api.ActionDescription) {
 	for _, p := range desc.Parameters {
 		if p.Advanced != nil && *p.Advanced {
@@ -69,7 +69,7 @@ func assertNoAdvancedWithoutGroup(t *testing.T, desc action_kit_api.ActionDescri
 	}
 }
 
-// assertAdditionalSettingsLast checks that "Additional Settings" is the last parameter: these actions set no order, so
+// assertAdditionalSettingsLast checks that "Additional settings" is the last parameter: these actions set no order, so
 // platforms show the parameters in list order and a group where its first parameter is.
 func assertAdditionalSettingsLast(t *testing.T, desc action_kit_api.ActionDescription, name string) {
 	last := desc.Parameters[len(desc.Parameters)-1]

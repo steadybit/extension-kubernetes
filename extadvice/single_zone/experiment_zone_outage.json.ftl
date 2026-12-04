@@ -6,31 +6,31 @@
 		<#elseif target.attr('k8s.label.tags.steadybit.com/service-validation')?? && target.attr('k8s.label.tags.steadybit.com/service-validation')=='http'>
     {
       "key": "httpLoadBalancedEndpoint",
-      "name": "HTTP Load Balanced Endpoint",
+      "name": "HTTP load balanced endpoint",
       "description": "### What is the URL of a **load-balanced HTTP endpoint** served by the Kubernetes workload?\n\nWe will use the HTTP endpoint to validate that the provided service's features are working fine for the entire experiment duration."
     }
     <#elseif target.attr('k8s.label.tags.steadybit.com/service-validation')?? && target.attr('k8s.label.tags.steadybit.com/service-validation')=='k6'>
     {
       "key": "k6LoadTestFile",
-      "name": "k6 Load Test File",
+      "name": "k6 load test file",
       "description": "### Specify a k6 load test file to validate the service's functionality.\n\nWe will use the load test to validate that the provided service's features are working fine for the entire experiment duration."
     }
     <#elseif target.attr('k8s.label.tags.steadybit.com/service-validation')?? && target.attr('k8s.label.tags.steadybit.com/service-validation')=='jmeter'>
     {
       "key": "jmeterLoadTestFile",
-      "name": "JMeter Load Test File",
+      "name": "JMeter load test file",
       "description": "### Specify a JMeter load test file to validate the service's functionality.\n\nWe will use the load test to validate that the provided service's features are working fine for the entire experiment duration."
     }
     <#elseif target.attr('k8s.label.tags.steadybit.com/service-validation')?? && target.attr('k8s.label.tags.steadybit.com/service-validation')=='gatling'>
     {
       "key": "gatlingLoadTestFile",
-      "name": "Gatling Load Test File",
+      "name": "Gatling load test file",
       "description": "### Specify a Gatling load test file to validate the service's functionality.\n\nWe will use the load test to validate that the provided service's features are working fine for the entire experiment duration."
     }
     </#if>
   ],
   "tags": ["Redundancy", "Cloud", "Availability Zone", "Advice"],
-  "experimentName": "Zone Outage of ${target.attr('k8s.label.topology.kubernetes.io/zone', 0)} for ${target.attr('steadybit.label')}",
+  "experimentName": "Zone outage of ${target.attr('k8s.label.topology.kubernetes.io/zone', 0)} for ${target.attr('steadybit.label')}",
   "hypothesis": "When Zone ${target.attr('k8s.label.topology.kubernetes.io/zone', 0)} is down for ${target.attr('steadybit.label')}, Kubernetes manages this accordingly by routing the traffic within expected failure rates so that the offered features still work. As soon as the zone is available again, the pod is ready within 60s.",
   "lanes": [
     {
@@ -173,7 +173,7 @@
           "parameters": {
             "duration": "20s"
           },
-          "customLabel": "Wait for Zone outage"
+          "customLabel": "Wait for zone outage"
         },
         {
           "type": "action",
@@ -233,7 +233,7 @@
             "duration": "60s",
             "podCountCheckMode": "podCountEqualsDesiredCount"
           },
-          "customLabel": "THEN: After Zone outage, all pods become ready again within 60s",
+          "customLabel": "THEN: After zone outage, all pods become ready again within 60s",
           "actionType": "<#if target.id.type=='com.steadybit.extension_kubernetes.kubernetes-deployment'>com.steadybit.extension_kubernetes.pod_count_check<#elseif target.id.type=='com.steadybit.extension_kubernetes.kubernetes-statefulset'>com.steadybit.extension_kubernetes.pod_count_check_statefulset<#else>com.steadybit.extension_kubernetes.pod_count_check_daemonset</#if>",
           "radius": {
             "targetType": "${target.id.type}",
@@ -283,7 +283,7 @@
           "parameters": {
             "duration": "20s"
           },
-          "customLabel": "Wait for Zone outage"
+          "customLabel": "Wait for zone outage"
         },
         {
           "type": "action",
@@ -371,7 +371,7 @@
           "parameters": {
             "duration": "140s"
           },
-          "customLabel": "Show Pod Count Metrics for the cluster",
+          "customLabel": "Show pod count metrics for the cluster",
           "actionType": "com.steadybit.extension_kubernetes.pod_count_metric",
           "radius": {
             "targetType": "com.steadybit.extension_kubernetes.kubernetes-cluster",

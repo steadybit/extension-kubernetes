@@ -53,7 +53,7 @@ spec:
 Make sure to not use the same probes for readiness and liveness. If the liveness probe fails, the container will be
 restarted, but if the readiness probe fails, the container will be removed from the service load balancer.
 
-### Read More
+### Read more
 
 [Kubernetes Documentation - Configure Probes](https://kubernetes.io/docs/tasks/configure-pod-container/configure-liveness-readiness-startup-probes/)
 

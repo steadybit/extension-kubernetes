@@ -45,5 +45,5 @@ func TestNodeCountCheckPrepareFailsOnInvalidConfig(t *testing.T) {
 	_, err := prepareNodeCountCheckInternal(nil, &NodeCountCheckState{}, request)
 
 	require.Error(t, err)
-	assert.Contains(t, err.Error(), "Failed to unmarshal the config.")
+	assert.Contains(t, err.Error(), "Failed to unmarshal the config")
 }

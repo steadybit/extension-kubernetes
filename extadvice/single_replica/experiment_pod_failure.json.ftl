@@ -6,31 +6,31 @@
 			<#elseif target.attr('k8s.label.tags.steadybit.com/service-validation')?? && target.attr('k8s.label.tags.steadybit.com/service-validation')=='http'>
       {
         "key": "httpLoadBalancedEndpoint",
-        "name": "HTTP Load Balanced Endpoint",
+        "name": "HTTP load balanced endpoint",
         "description": "### What is the URL of a **load-balanced HTTP endpoint** served by the Kubernetes workload?\n\nWe will use the HTTP endpoint to validate that the provided service's features are working fine for the entire experiment duration."
       }
       <#elseif target.attr('k8s.label.tags.steadybit.com/service-validation')?? && target.attr('k8s.label.tags.steadybit.com/service-validation')=='k6'>
       {
         "key": "k6LoadTestFile",
-        "name": "k6 Load Test File",
+        "name": "k6 load test file",
         "description": "### Specify a k6 load test file to validate the service's functionality.\n\nWe will use the load test to validate that the provided service's features are working fine for the entire experiment duration."
       }
       <#elseif target.attr('k8s.label.tags.steadybit.com/service-validation')?? && target.attr('k8s.label.tags.steadybit.com/service-validation')=='jmeter'>
       {
         "key": "jmeterLoadTestFile",
-        "name": "JMeter Load Test File",
+        "name": "JMeter load test file",
         "description": "### Specify a JMeter load test file to validate the service's functionality.\n\nWe will use the load test to validate that the provided service's features are working fine for the entire experiment duration."
       }
       <#elseif target.attr('k8s.label.tags.steadybit.com/service-validation')?? && target.attr('k8s.label.tags.steadybit.com/service-validation')=='gatling'>
       {
         "key": "gatlingLoadTestFile",
-        "name": "Gatling Load Test File",
+        "name": "Gatling load test file",
         "description": "### Specify a Gatling load test file to validate the service's functionality.\n\nWe will use the load test to validate that the provided service's features are working fine for the entire experiment duration."
       }
       </#if>
     ],
     "tags": ["Advice", "Redundancy"],
-    "experimentName": "Single Pod Failure of ${target.attr('steadybit.label')}",
+    "experimentName": "Single pod failure of ${target.attr('steadybit.label')}",
     "hypothesis": "When a pod of ${target.attr('steadybit.label')} fails, Kubernetes manages this accordingly by routing the traffic within expected failure rates so that the offered features still work. Eventually, the pod is ready again within 60s.",
     "lanes": [
         {
@@ -160,7 +160,7 @@
                     "type": "action",
                     "ignoreFailure": false,
                     "parameters": {},
-                    "customLabel": "WHEN: Single Pod Failure of ${target.attr('steadybit.label')}",
+                    "customLabel": "WHEN: Single pod failure of ${target.attr('steadybit.label')}",
                     "actionType": "com.steadybit.extension_kubernetes.delete_pod",
                     "radius": {
                         "targetType": "com.steadybit.extension_kubernetes.kubernetes-pod",
@@ -317,7 +317,7 @@
                     "parameters": {
                         "duration": "140s"
                     },
-                    "customLabel": "Show Pod Count Metrics for the cluster",
+                    "customLabel": "Show pod count metrics for the cluster",
                     "actionType": "com.steadybit.extension_kubernetes.pod_count_metric",
                     "radius": {
                         "targetType": "com.steadybit.extension_kubernetes.kubernetes-cluster",

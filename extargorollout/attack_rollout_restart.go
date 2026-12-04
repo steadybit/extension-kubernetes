@@ -42,8 +42,8 @@ func (a *ArgoRolloutRestartAction) NewEmptyState() ArgoRolloutRestartState {
 func (a *ArgoRolloutRestartAction) Describe() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          ArgoRolloutRestartActionId,
-		Label:       "Trigger Restart Argo Rollout",
-		Description: "Trigger a restart of an Argo Rollout by patching spec.restartAt",
+		Label:       "Trigger restart Argo rollout",
+		Description: "Trigger a restart of an Argo rollout by patching spec.restartAt.",
 		Icon:        new(ArgoRolloutIcon),
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Technology:  new("Kubernetes"),
@@ -51,7 +51,7 @@ func (a *ArgoRolloutRestartAction) Describe() action_kit_api.ActionDescription {
 			TargetType: ArgoRolloutTargetType,
 			SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 				{
-					Label: "by cluster, namespace and rollout",
+					Label: "By cluster, namespace and rollout",
 					Query: "k8s.cluster-name=\"\" AND k8s.namespace=\"\" AND k8s.argo-rollout=\"\"",
 				},
 			}),
@@ -110,7 +110,7 @@ func (a *ArgoRolloutRestartAction) Start(ctx context.Context, state *ArgoRollout
 		metav1.PatchOptions{},
 	)
 	if err != nil {
-		return nil, extension_kit.ToError(fmt.Sprintf("Failed to restart Argo Rollout: %v", err), err)
+		return nil, extension_kit.ToError(fmt.Sprintf("Failed to restart Argo rollout: %v", err), err)
 	}
 
 	log.Info().Msgf("Successfully patched Argo Rollout %s/%s", state.Namespace, state.ArgoRollout)
@@ -118,7 +118,7 @@ func (a *ArgoRolloutRestartAction) Start(ctx context.Context, state *ArgoRollout
 		Messages: new([]action_kit_api.Message{
 			{
 				Level:   extutil.Ptr(action_kit_api.Info),
-				Message: fmt.Sprintf("Restart triggered for Argo Rollout %s/%s", state.Namespace, state.ArgoRollout),
+				Message: fmt.Sprintf("Restart triggered for Argo rollout %s/%s", state.Namespace, state.ArgoRollout),
 			},
 		}),
 	}, nil

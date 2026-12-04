@@ -73,7 +73,7 @@ func TestDeploymentLogErrorCountCheck(t *testing.T) {
 	action := NewDeploymentLogErrorCountCheckAction(k8sclient)
 	description := action.Describe()
 	assert.Equal(t, DeploymentLogErrorCountCheckActionId, description.Id)
-	assert.Equal(t, "Deployment Error Log Count", description.Label)
+	assert.Equal(t, "Deployment error log count", description.Label)
 	assert.Equal(t, DeploymentTargetType, description.TargetSelection.TargetType)
 	assert.Equal(t, action_kit_api.Check, description.Kind)
 

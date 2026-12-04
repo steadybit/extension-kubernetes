@@ -22,8 +22,8 @@ func NewDeploymentPodCountCheckAction(k8s *client.Client) action_kit_sdk.Action[
 		TargetTypeLabel: "Deployment",
 		SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 			{
-				Label:       "deployment",
-				Description: new("Find deployment by cluster, namespace and deployment"),
+				Label:       "Deployment",
+				Description: new("Find deployment by cluster, namespace and deployment."),
 				Query:       "k8s.cluster-name=\"\" AND k8s.namespace=\"\" AND k8s.deployment=\"\"",
 			},
 		}),
@@ -33,7 +33,7 @@ func NewDeploymentPodCountCheckAction(k8s *client.Client) action_kit_sdk.Action[
 		GetDesiredAndCurrentPodCount: func(k8s *client.Client, namespace string, target string) (*int32, int32, error) {
 			d := k8s.DeploymentByNamespaceAndName(namespace, target)
 			if d == nil {
-				return nil, 0, extension_kit.ToError(fmt.Sprintf("Deployment %s not found.", target), nil)
+				return nil, 0, extension_kit.ToError(fmt.Sprintf("Deployment %s not found", target), nil)
 			}
 			return d.Spec.Replicas, d.Status.ReadyReplicas, nil
 		},

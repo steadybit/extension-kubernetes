@@ -104,6 +104,6 @@ func TestStatusCheckReplicaSetNotFound(t *testing.T) {
 	result, err := action.Status(context.Background(), &state)
 
 	// Then
-	require.EqualError(t, err, "ReplicaSet checkout not found.")
+	require.EqualError(t, err, "ReplicaSet checkout not found")
 	require.Nil(t, result)
 }

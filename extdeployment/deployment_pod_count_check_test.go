@@ -105,6 +105,6 @@ func TestStatusCheckDeploymentNotFound(t *testing.T) {
 	result, err := action.Status(context.Background(), &state)
 
 	// Then
-	require.EqualError(t, err, "Deployment checkout not found.")
+	require.EqualError(t, err, "Deployment checkout not found")
 	require.Nil(t, result)
 }

@@ -72,8 +72,8 @@ func getCommonActionDescription(targetType, id, label, description, icon string)
 			TargetType: targetType,
 			SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 				{
-					Label:       "ingress",
-					Description: new("Find ingress by cluster, namespace and ingress"),
+					Label:       "Ingress",
+					Description: new("Find ingress by cluster, namespace and ingress."),
 					Query:       "k8s.cluster-name=\"\" AND k8s.namespace=\"\" AND k8s.ingress=\"\"",
 				},
 			}),

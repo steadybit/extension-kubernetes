@@ -99,7 +99,7 @@ func TestArgoRolloutRestartAction_Start(t *testing.T) {
 	require.NoError(t, err)
 	require.NotNil(t, result.Messages)
 	require.Len(t, *result.Messages, 1)
-	assert.Contains(t, (*result.Messages)[0].Message, "Restart triggered for Argo Rollout default/shop")
+	assert.Contains(t, (*result.Messages)[0].Message, "Restart triggered for Argo rollout default/shop")
 
 	updatedRollout, err := dynamicClient.Resource(client.ArgoRolloutGVR).Namespace("default").Get(
 		context.Background(), "shop", metav1.GetOptions{},
@@ -129,5 +129,5 @@ func TestArgoRolloutRestartAction_Start_RolloutNotFound(t *testing.T) {
 	_, err := action.Start(context.Background(), &state)
 
 	require.Error(t, err)
-	assert.Contains(t, err.Error(), "Failed to restart Argo Rollout")
+	assert.Contains(t, err.Error(), "Failed to restart Argo rollout")
 }

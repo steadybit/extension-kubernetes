@@ -16,7 +16,7 @@ spec:
   % endHighlight %
 ```
 
-### Read More
+### Read more
 
 [Kubernetes Documentation - Deployment Strategy](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#strategy)
 

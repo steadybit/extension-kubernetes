@@ -29,7 +29,7 @@ spec:
         image: images.my-company.example/app:v4
 ```
 
-### Read More
+### Read more
 [Kubernetes Documentation - Assigning Pods to Nodes](https://kubernetes.io/docs/concepts/configuration/assign-pod-node/)
 
 ---

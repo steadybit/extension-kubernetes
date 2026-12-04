@@ -65,5 +65,5 @@ func TestPodCountCheckActionCallbacks(t *testing.T) {
 	assert.Nil(t, metrics)
 
 	_, _, err = action.GetDesiredAndCurrentPodCount(k8sclient, "shop", "missing")
-	require.EqualError(t, err, "StatefulSet missing not found.")
+	require.EqualError(t, err, "StatefulSet missing not found")
 }

@@ -1,36 +1,36 @@
 {
-	"templateTitle": "CPU Overload",
+	"templateTitle": "CPU overload",
 	"templateDescription": "Check what happens when stressing CPU resources. Are all Kubernetes resources working properly, failing gracefully, scaling up, or raising a monitor alert?",
 	"placeholders": [
 		<#if target.attr('service.id')?? && target.attr('service.id') != '<unknown>'>
 		<#elseif target.attr('k8s.label.tags.steadybit.com/service-validation')?? && target.attr('k8s.label.tags.steadybit.com/service-validation')=='http'>
 		{
 			"key": "httpLoadBalancedEndpoint",
-			"name": "HTTP Load Balanced Endpoint",
+			"name": "HTTP load balanced endpoint",
 			"description": "### What is the URL of a **load-balanced HTTP endpoint** served by the Kubernetes workload?\n\nWe will use the HTTP endpoint to validate that the provided service's features are working fine for the entire experiment duration."
 		}
 		<#elseif target.attr('k8s.label.tags.steadybit.com/service-validation')?? && target.attr('k8s.label.tags.steadybit.com/service-validation')=='k6'>
 		{
 			"key": "k6LoadTestFile",
-			"name": "k6 Load Test File",
+			"name": "k6 load test file",
 			"description": "### Specify a k6 load test file to validate the service's functionality.\n\nWe will use the load test to validate that the provided service's features are working fine for the entire experiment duration."
 		}
 		<#elseif target.attr('k8s.label.tags.steadybit.com/service-validation')?? && target.attr('k8s.label.tags.steadybit.com/service-validation')=='jmeter'>
 		{
 			"key": "jmeterLoadTestFile",
-			"name": "JMeter Load Test File",
+			"name": "JMeter load test file",
 			"description": "### Specify a JMeter load test file to validate the service's functionality.\n\nWe will use the load test to validate that the provided service's features are working fine for the entire experiment duration."
 		}
 		<#elseif target.attr('k8s.label.tags.steadybit.com/service-validation')?? && target.attr('k8s.label.tags.steadybit.com/service-validation')=='gatling'>
 		{
 			"key": "gatlingLoadTestFile",
-			"name": "Gatling Load Test File",
+			"name": "Gatling load test file",
 			"description": "### Specify a Gatling load test file to validate the service's functionality.\n\nWe will use the load test to validate that the provided service's features are working fine for the entire experiment duration."
 		}
 		</#if>
 	],
 	"tags": ["Advice", "Resources"],
-	"experimentName": "CPU Overload of ${target.attr('steadybit.label')}",
+	"experimentName": "CPU overload of ${target.attr('steadybit.label')}",
 	"hypothesis": "In case of a CPU overload of ${target.attr('steadybit.label')}, all Kubernetes resources work properly, fail gracefully, scale up, or at least one monitor alert.",
 	"lanes": [
 		{
@@ -221,7 +221,7 @@
 					"parameters": {
 						"duration": "160s"
 					},
-					"customLabel": "Show Pod Count Metrics for the cluster",
+					"customLabel": "Show pod count metrics for the cluster",
 					"actionType": "com.steadybit.extension_kubernetes.pod_count_metric",
 					"radius": {
 						"targetType": "com.steadybit.extension_kubernetes.kubernetes-cluster",
