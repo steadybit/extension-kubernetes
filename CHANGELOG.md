@@ -1,5 +1,10 @@
 # Changelog
 
+## Unreleased
+
+- Sentence case for all texts users read: action, check and target type labels, parameters, descriptions, "Prefill query with" links, advice headings and validation names, following the [wording guide](https://github.com/steadybit/extension-kit/blob/main/docs/wording.md). Kubernetes kinds stay UpperCamelCase where the text means the API object (Pod, Node, Deployment, ...). The plural label of Kubernetes clusters is now "Kubernetes clusters".
+- Error titles are short and without a full stop; the explanation moved to the error's detail.
+
 ## v2.7.5
 
 - build(deps): bump github.com/KimMachineGun/automemlimit
