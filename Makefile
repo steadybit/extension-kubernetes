@@ -45,9 +45,9 @@ else
 endif
 	go mod verify
 
-## e2e-test: run the e2e tests. In CI, E2E_RUNTIMES names the one suite to run (TestWithMinikube,
-## TestWithMinikubeAddOns or TestWithMinikubeViaRole), so they run in parallel jobs, each keeping its own
-## coverage file. -v prints how long each test case takes.
+## e2e-test: run the e2e tests. In CI, E2E_RUNTIMES names the one suite to run (a TestWithMinikube* test
+## function, see e2e_runtimes in .github/workflows/ci.yml), so they run in parallel jobs, each keeping its
+## own coverage file. -v prints how long each test case takes.
 .PHONY: e2e-test
 e2e-test:
 ifdef E2E_RUNTIMES
