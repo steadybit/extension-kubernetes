@@ -42,8 +42,8 @@ func (a *ArgoRolloutRestartAction) NewEmptyState() ArgoRolloutRestartState {
 func (a *ArgoRolloutRestartAction) Describe() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          ArgoRolloutRestartActionId,
-		Label:       "Trigger Restart Argo Rollout",
-		Description: "Trigger a restart of an Argo Rollout by patching spec.restartAt",
+		Label:       "Trigger restart Argo Rollout",
+		Description: "Trigger a restart of an Argo Rollout by patching spec.restartAt.",
 		Icon:        new(ArgoRolloutIcon),
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Technology:  new("Kubernetes"),
@@ -51,7 +51,7 @@ func (a *ArgoRolloutRestartAction) Describe() action_kit_api.ActionDescription {
 			TargetType: ArgoRolloutTargetType,
 			SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 				{
-					Label: "by cluster, namespace and rollout",
+					Label: "By cluster, namespace and rollout",
 					Query: "k8s.cluster-name=\"\" AND k8s.namespace=\"\" AND k8s.argo-rollout=\"\"",
 				},
 			}),

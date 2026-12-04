@@ -22,8 +22,8 @@ func NewDeploymentPodCountCheckAction(k8s *client.Client) action_kit_sdk.Action[
 		TargetTypeLabel: "Deployment",
 		SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 			{
-				Label:       "deployment",
-				Description: new("Find deployment by cluster, namespace and deployment"),
+				Label:       "Deployment",
+				Description: new("Find Deployment by cluster, namespace and Deployment."),
 				Query:       "k8s.cluster-name=\"\" AND k8s.namespace=\"\" AND k8s.deployment=\"\"",
 			},
 		}),

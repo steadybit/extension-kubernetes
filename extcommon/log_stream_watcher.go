@@ -461,7 +461,7 @@ func (w *logWatcher) exceedBudget(stepRate, totalRate int64) {
 	w.mu.Lock()
 	w.budgetExceeded = true
 	w.incomplete = true
-	w.warnings[logVolumeBudgetWarningKey] = fmt.Sprintf("Stopped counting the logs of %s: the log volume budget of %d MiB/s for all running Error Log Count checks was exceeded (measured %.1f MiB/s, of which this step %.1f MiB/s). The counts up to now are kept.", w.namespace+"/"+w.target, extconfig.Config.LogErrorCountMaxLogMiBPerSecond, float64(totalRate)/(1024*1024), float64(stepRate)/(1024*1024))
+	w.warnings[logVolumeBudgetWarningKey] = fmt.Sprintf("Stopped counting the logs of %s: the log volume budget of %d MiB/s for all running error log count checks was exceeded (measured %.1f MiB/s, of which this step %.1f MiB/s). The counts up to now are kept.", w.namespace+"/"+w.target, extconfig.Config.LogErrorCountMaxLogMiBPerSecond, float64(totalRate)/(1024*1024), float64(stepRate)/(1024*1024))
 	w.mu.Unlock()
 	w.cancelStreams()
 }

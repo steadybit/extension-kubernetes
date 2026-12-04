@@ -21,8 +21,8 @@ func NewDaemonSetPodCountCheckAction(k8s *client.Client) action_kit_sdk.Action[e
 		TargetTypeLabel: "DaemonSet",
 		SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 			{
-				Label:       "daemonset",
-				Description: new("Find daemonSet by cluster, namespace and daemonSet"),
+				Label:       "DaemonSet",
+				Description: new("Find DaemonSet by cluster, namespace and DaemonSet."),
 				Query:       "k8s.cluster-name=\"\" AND k8s.namespace=\"\" AND k8s.daemonset=\"\"",
 			},
 		}),

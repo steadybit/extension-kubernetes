@@ -47,7 +47,7 @@ func definedGroups(desc action_kit_api.ActionDescription) []string {
 	return names
 }
 
-// assertNoAdvancedWithoutGroup checks that no advanced parameter relies on the platform fallback for "Additional Settings".
+// assertNoAdvancedWithoutGroup checks that no advanced parameter relies on the platform fallback for "Additional settings".
 func assertNoAdvancedWithoutGroup(t *testing.T, desc action_kit_api.ActionDescription) {
 	for _, p := range desc.Parameters {
 		if p.Advanced != nil && *p.Advanced {

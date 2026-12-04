@@ -154,7 +154,7 @@ func getCommonActionDescription(id, label, description string) action_kit_api.Ac
 			SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 				{
 					Label:       "HTTP route",
-					Description: new("Find HTTP route by cluster, namespace and route name"),
+					Description: new("Find HTTP route by cluster, namespace and route name."),
 					Query:       "k8s.cluster-name=\"\" AND k8s.namespace=\"\" AND k8s.envoy-gateway.http-route=\"\"",
 				},
 			}),
@@ -172,7 +172,7 @@ func getCommonActionDescription(id, label, description string) action_kit_api.Ac
 			},
 			{
 				Name:         "percentage",
-				Label:        "Traffic Percentage",
+				Label:        "Traffic percentage",
 				Description:  new("The percentage of requests the fault is applied to."),
 				Type:         action_kit_api.ActionParameterTypePercentage,
 				DefaultValue: new("50"),
@@ -185,12 +185,12 @@ func getCommonActionDescription(id, label, description string) action_kit_api.Ac
 	}
 }
 
-// withSectionNameParameter appends the advanced sectionName parameter in the "Traffic Filter" group. Call it after
+// withSectionNameParameter appends the advanced sectionName parameter in the "Traffic filter" group. Call it after
 // the attack's own parameters so it renders last.
 func withSectionNameParameter(desc action_kit_api.ActionDescription) action_kit_api.ActionDescription {
 	desc.Parameters = append(desc.Parameters, action_kit_api.ActionParameter{
 		Name:        "sectionName",
-		Label:       "Route Rule Name",
+		Label:       "Route rule name",
 		Description: new("Optional: restrict the attack to a single named route rule (spec.rules[].name) instead of the whole route."),
 		Type:        action_kit_api.ActionParameterTypeString,
 		Required:    new(false),

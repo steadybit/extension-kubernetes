@@ -22,8 +22,8 @@ func NewStatefulSetPodCountCheckAction(k8s *client.Client) action_kit_sdk.Action
 		TargetTypeLabel: "StatefulSet",
 		SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 			{
-				Label:       "statefulSet",
-				Description: new("Find statefulSet by cluster, namespace and statefulSet"),
+				Label:       "StatefulSet",
+				Description: new("Find StatefulSet by cluster, namespace and StatefulSet."),
 				Query:       "k8s.cluster-name=\"\" AND k8s.namespace=\"\" AND k8s.statefulset=\"\"",
 			},
 		}),

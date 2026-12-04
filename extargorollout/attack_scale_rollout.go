@@ -32,7 +32,7 @@ func getScaleArgoRolloutDescription() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          ArgoRolloutScaleActionId,
 		Label:       "Scale Argo Rollout",
-		Description: "Up-/ or downscale a Kubernetes Argo Rollout",
+		Description: "Up-/ or downscale a Kubernetes Argo Rollout.",
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:        new(ArgoRolloutIcon),
 		Technology:  new("Kubernetes"),
@@ -40,8 +40,8 @@ func getScaleArgoRolloutDescription() action_kit_api.ActionDescription {
 			TargetType: ArgoRolloutTargetType,
 			SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 				{
-					Label:       "argo rollout",
-					Description: new("Find Argo Rollout by cluster, namespace and rollout"),
+					Label:       "Argo Rollout",
+					Description: new("Find Argo Rollout by cluster, namespace and rollout."),
 					Query:       "k8s.cluster-name=\"\" AND k8s.namespace=\"\" AND k8s.argo-rollout=\"\"",
 				},
 			}),
@@ -59,7 +59,7 @@ func getScaleArgoRolloutDescription() action_kit_api.ActionDescription {
 			},
 			{
 				Name:         "replicaCount",
-				Label:        "Replica Count",
+				Label:        "Replica count",
 				Description:  new("The new replica count."),
 				Type:         action_kit_api.ActionParameterTypeInteger,
 				DefaultValue: new("1"),

@@ -19,23 +19,23 @@ var (
 		TargetType: NodeTargetType,
 		SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 			{
-				Label:       "host name",
-				Description: new("Find node by its name"),
+				Label:       "Hostname",
+				Description: new("Find Node by its name."),
 				Query:       "host.hostname=\"\"",
 			},
 			{
-				Label:       "kubernetes deployment",
-				Description: new("Find node by cluster, namespace and deployment."),
+				Label:       "Kubernetes Deployment",
+				Description: new("Find Node by cluster, namespace and Deployment."),
 				Query:       "k8s.cluster-name=\"\" and k8s.namespace=\"\" and k8s.deployment=\"\"",
 			},
 			{
-				Label:       "kubernetes statefulset",
-				Description: new("Find node by cluster, namespace and statefulset."),
+				Label:       "Kubernetes StatefulSet",
+				Description: new("Find Node by cluster, namespace and StatefulSet."),
 				Query:       "k8s.cluster-name=\"\" and k8s.namespace=\"\" and k8s.statefulset=\"\"",
 			},
 			{
-				Label:       "kubernetes daemonset",
-				Description: new("Find node by cluster, namespace and daemonset."),
+				Label:       "Kubernetes DaemonSet",
+				Description: new("Find Node by cluster, namespace and DaemonSet."),
 				Query:       "k8s.cluster-name=\"\" and k8s.namespace=\"\" and k8s.daemonset=\"\"",
 			},
 		}),
