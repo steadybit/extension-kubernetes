@@ -21,6 +21,10 @@ jobs:
   extension-ci:
     uses: steadybit/extension-kit/.github/workflows/reusable-extension-ci.yml@main # NOSONAR githubactions:S7637 - our own action
     with:
+      # The e2e suites run in parallel jobs of about 10 minutes, alongside the image build; the audit waits
+      # for them: cluster-wide, the third-party controllers (NGINX, NGINX with the Steadybit module, other
+      # add-ons), and namespaced via a role.
+      e2e_runtimes: '["TestWithMinikube", "TestWithMinikubeNginx", "TestWithMinikubeNginxSteadybitModule", "TestWithMinikubeAddOns", "TestWithMinikubeViaRole"]'
       build_linux_packages: false
       VERSION_BUMPER_APPID: ${{ vars.GH_APP_STEADYBIT_APP_ID }}
       restart_test_environments: true

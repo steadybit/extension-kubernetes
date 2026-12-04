@@ -106,6 +106,40 @@ var testCases = []e2e.WithMinikubeTestCase{
 		Name: "setImage",
 		Test: testSetImage,
 	},
+}
+
+// The tests below cover the third-party controllers the extension discovers and attacks. Each test
+// installs its controller into the cluster, so they are slow: they run in their own Minikube suites, in
+// parallel CI jobs of about 10 minutes each. They need the cluster-wide permissions, so the namespaced
+// set-up (TestWithMinikubeViaRole) does not run them.
+
+// nginxTestCases use the standard NGINX ingress controller.
+var nginxTestCases = []e2e.WithMinikubeTestCase{
+	{
+		Name: "nginxIngressDiscovery",
+		Test: testNginxIngressDiscovery,
+	},
+	{
+		Name: "nginxBlockTraffic",
+		Test: testNginxBlockTraffic,
+	},
+}
+
+// nginxSteadybitModuleTestCases use the NGINX ingress controller built with the Steadybit module, which
+// the delay attack needs.
+var nginxSteadybitModuleTestCases = []e2e.WithMinikubeTestCase{
+	{
+		Name: "nginxDelayTraffic",
+		Test: testNginxDelayTraffic,
+	},
+	{
+		Name: "nginxMultipleControllers",
+		Test: testNginxMultipleControllers,
+	},
+}
+
+// addOnTestCases cover HAProxy ingress, Argo Rollouts and Envoy Gateway.
+var addOnTestCases = []e2e.WithMinikubeTestCase{
 	{
 		Name: "haproxyIngressDiscovery",
 		Test: testHAProxyIngressDiscovery,
@@ -117,22 +151,6 @@ var testCases = []e2e.WithMinikubeTestCase{
 	{
 		Name: "haproxyBlockTraffic",
 		Test: testHAProxyBlockTraffic,
-	},
-	{
-		Name: "nginxIngressDiscovery",
-		Test: testNginxIngressDiscovery,
-	},
-	{
-		Name: "nginxBlockTraffic",
-		Test: testNginxBlockTraffic,
-	},
-	{
-		Name: "nginxDelayTraffic",
-		Test: testNginxDelayTraffic,
-	},
-	{
-		Name: "nginxMultipleControllers",
-		Test: testNginxMultipleControllers,
 	},
 	{
 		Name: "argoRolloutDiscovery",
@@ -152,8 +170,9 @@ var testCases = []e2e.WithMinikubeTestCase{
 	},
 }
 
-func TestWithMinikube(t *testing.T) {
-	extFactory := e2e.HelmExtensionFactory{
+// clusterWideExtension deploys the extension with its cluster role, as most installations do.
+func clusterWideExtension() *e2e.HelmExtensionFactory {
+	return &e2e.HelmExtensionFactory{
 		Name: "extension-kubernetes",
 		Port: 8088,
 		ExtraArgs: func(m *e2e.Minikube) []string {
@@ -167,8 +186,22 @@ func TestWithMinikube(t *testing.T) {
 			}
 		},
 	}
+}
 
-	e2e.WithDefaultMinikube(t, &extFactory, testCases)
+func TestWithMinikube(t *testing.T) {
+	e2e.WithDefaultMinikube(t, clusterWideExtension(), testCases)
+}
+
+func TestWithMinikubeNginx(t *testing.T) {
+	e2e.WithDefaultMinikube(t, clusterWideExtension(), nginxTestCases)
+}
+
+func TestWithMinikubeNginxSteadybitModule(t *testing.T) {
+	e2e.WithDefaultMinikube(t, clusterWideExtension(), nginxSteadybitModuleTestCases)
+}
+
+func TestWithMinikubeAddOns(t *testing.T) {
+	e2e.WithDefaultMinikube(t, clusterWideExtension(), addOnTestCases)
 }
 
 func TestWithMinikubeViaRole(t *testing.T) {
