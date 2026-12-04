@@ -12,6 +12,10 @@ import (
 func initKlogBridge(logKubernetesHttpRequests bool) {
 	klog.InitFlags(nil)
 	_ = flag.Set("logtostderr", "false")
+	// klog writes a line to its own severity's output and to every lower one, and errors also raw to stderr. All
+	// outputs are the bridge, so without these each warning would be logged twice and each error three times.
+	_ = flag.Set("one_output", "true")
+	_ = flag.Set("stderrthreshold", "FATAL")
 	if logKubernetesHttpRequests {
 		_ = flag.Set("vmodule", "round_trippers=6")
 	}
