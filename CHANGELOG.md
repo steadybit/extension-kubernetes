@@ -4,6 +4,22 @@
 
 - fix: sentence case for all user-visible labels, following the [wording guide](https://github.com/steadybit/extension-kit/blob/main/docs/wording.md)
 
+## v2.7.6
+
+- build(deps): bump k8s.io/api from 0.37.2 to 0.37.3
+- chore(deps): bump extension-kit to v1.13.1 and discovery-kit SDK to v1.5.1
+- chore(deps): update action_kit_sdk to v1.4.3 and discovery_kit_sdk to v1.5.2
+- chore(deps): update discovery_kit_sdk to v1.5.3
+- chore(deps): update discovery_kit_sdk to v1.6.0
+- chore: deprecate HAProxy Delay Traffic and HAProxy Block Traffic (#398)
+- chore: deprecate HAProxy Delay Traffic and HAProxy Block Traffic; they support the HAProxy Kubernetes Ingress Controller up to 3.2.x, 3.4.0 and later are not supported and support is not planned; both actions will be removed in a future release
+- chore: log each klog line once
+- chore: reduce repeated lines in the pod log
+- chore: stop passing the unused token to ghcr-cleanup (#390)
+- chore: warn again when an owner goes over the pod limit again
+- ci: run the e2e tests in five parallel suites, outside the audit (#395)
+- fix(advice): name the target in the probes validation instead of gateway (#391)
+
 ## v2.7.5
 
 - build(deps): bump github.com/KimMachineGun/automemlimit

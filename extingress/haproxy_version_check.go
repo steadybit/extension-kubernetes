@@ -39,7 +39,7 @@ func checkHAProxyControllerSupportsConfigSnippets(ingressClassName string) error
 				continue
 			}
 			if major > haProxyFirstUnsupportedMajor || (major == haProxyFirstUnsupportedMajor && minor >= haProxyFirstUnsupportedMinor) {
-				return fmt.Errorf("HAProxy ingress controller %d.%d (pod %s/%s) is not supported yet: HAProxy %d.%d removed support for config snippets, which this action relies on. Supported versions are up to 3.2.x",
+				return fmt.Errorf("HAProxy ingress controller %d.%d (pod %s/%s) is not supported: HAProxy %d.%d removed support for config snippets, which this action relies on. Supported versions are up to 3.2.x",
 					major, minor, pod.Namespace, pod.Name, haProxyFirstUnsupportedMajor, haProxyFirstUnsupportedMinor)
 			}
 		}

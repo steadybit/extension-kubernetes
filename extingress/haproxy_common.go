@@ -22,6 +22,15 @@ const (
 	haProxyAnnotationKey        = "haproxy.org/backend-config-snippet"
 )
 
+// haProxyDeprecationHint is shown on both HAProxy actions. HAProxy Kubernetes Ingress Controller 3.4 removed the config
+// snippets these actions rely on, and support for 3.4+ is not planned.
+func haProxyDeprecationHint() *action_kit_api.ActionHint {
+	return &action_kit_api.ActionHint{
+		Content: "Deprecated: this action will be removed in a future release. It supports the HAProxy Kubernetes Ingress Controller (haproxytech/kubernetes-ingress) up to 3.2.x. Version 3.4.0 and later removed the config snippets this action relies on and are not supported.",
+		Type:    action_kit_api.HintWarning,
+	}
+}
+
 // HAProxyState contains common state for HAProxy-related actions
 type HAProxyState struct {
 	ExecutionId      uuid.UUID

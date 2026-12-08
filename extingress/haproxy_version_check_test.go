@@ -89,7 +89,7 @@ func TestHAProxyAction_Prepare_ControllerVersionCheck(t *testing.T) {
 			name:        "controller 3.4 is not supported",
 			pods:        []runtime.Object{haProxyControllerPod("haproxy", "3.4.0", "--ingress.class=haproxy")},
 			wantErr:     true,
-			errContains: "HAProxy ingress controller 3.4 (pod haproxy-controller/haproxy) is not supported yet",
+			errContains: "HAProxy ingress controller 3.4 (pod haproxy-controller/haproxy) is not supported",
 		},
 		{
 			name:    "unknown controller version is allowed",
@@ -166,5 +166,14 @@ func haProxyControllerPod(name, tag string, args ...string) *corev1.Pod {
 				Image: "haproxytech/kubernetes-ingress:" + tag,
 			}},
 		},
+	}
+}
+
+func TestHAProxyActionsAreMarkedDeprecated(t *testing.T) {
+	for _, desc := range []action_kit_api.ActionDescription{getHAProxyBlockTrafficDescription(), getHAProxyDelayTrafficDescription()} {
+		require.NotNil(t, desc.Hint, desc.Id)
+		assert.Equal(t, action_kit_api.HintWarning, desc.Hint.Type, desc.Id)
+		assert.Contains(t, desc.Hint.Content, "Deprecated", desc.Id)
+		assert.Contains(t, desc.Hint.Content, "3.2.x", desc.Id)
 	}
 }
