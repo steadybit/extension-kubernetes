@@ -31,7 +31,7 @@
 	],
 	"tags": ["Advice", "Resources"],
 	"experimentName": "CPU overload of ${target.attr('steadybit.label')}",
-	"hypothesis": "In case of a CPU overload of ${target.attr('steadybit.label')}, all Kubernetes resources work properly, fail gracefully, scale up, or at least one monitor alert.",
+	"hypothesis": "In case of a CPU overload of ${target.attr('steadybit.label')}, all Kubernetes resources work properly, fail gracefully, scale up, or at least one monitor alerts.",
 	"lanes": [
 		{
 			"steps": [

@@ -177,7 +177,7 @@
             "hostname": [],
             "failOnHostNetwork": true
           },
-          "customLabel": "WHEN: One container's pod is unhealthy",
+          "customLabel": "WHEN: One pod's container is unhealthy",
           "actionType": "com.steadybit.extension_container.network_blackhole",
           "radius": {
             "targetType": "com.steadybit.extension_container.container",

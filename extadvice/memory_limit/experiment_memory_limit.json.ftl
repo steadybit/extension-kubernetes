@@ -31,7 +31,7 @@
 	],
 	"tags": ["Advice", "Resources"],
 	"experimentName": "Memory overload of ${target.attr('steadybit.label')}",
-  "hypothesis": "In case of a memory overload of ${target.attr('steadybit.label')}, all Kubernetes resources work properly, fail gracefully, are restarted, or at least one monitor alert.",
+  "hypothesis": "In case of a memory overload of ${target.attr('steadybit.label')}, all Kubernetes resources work properly, fail gracefully, are restarted, or at least one monitor alerts.",
   "lanes": [
     {
       "steps": [
