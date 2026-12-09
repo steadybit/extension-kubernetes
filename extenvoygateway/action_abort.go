@@ -32,13 +32,13 @@ func NewAbortAction(k8s *client.Client) action_kit_sdk.Action[ActionState] {
 func getAbortDescription() action_kit_api.ActionDescription {
 	desc := getCommonActionDescription(
 		AbortActionId,
-		"Envoy Abort Traffic",
+		"Envoy abort traffic",
 		"Abort a percentage of the traffic on an Envoy Gateway HTTP route with a given HTTP status code. Optionally overwrite the response body returned to clients.",
 	)
 	desc.Parameters = append(desc.Parameters,
 		action_kit_api.ActionParameter{
 			Name:         "statusCode",
-			Label:        "HTTP Status Code",
+			Label:        "HTTP status code",
 			Description:  new("The HTTP status code returned for aborted requests."),
 			Type:         action_kit_api.ActionParameterTypeInteger,
 			DefaultValue: new("500"),
@@ -48,7 +48,7 @@ func getAbortDescription() action_kit_api.ActionDescription {
 		},
 		action_kit_api.ActionParameter{
 			Name:        "body",
-			Label:       "Response Body",
+			Label:       "Response body",
 			Description: new("Optional: the response body returned to clients for aborted requests. Leave empty to return an empty body."),
 			Type:        action_kit_api.ActionParameterTypeTextarea,
 			Required:    new(false),
@@ -56,7 +56,7 @@ func getAbortDescription() action_kit_api.ActionDescription {
 		},
 		action_kit_api.ActionParameter{
 			Name:         "contentType",
-			Label:        "Content Type",
+			Label:        "Content type",
 			Description:  new("The Content-Type header set on the overwritten response body."),
 			Type:         action_kit_api.ActionParameterTypeString,
 			DefaultValue: new("application/json"),

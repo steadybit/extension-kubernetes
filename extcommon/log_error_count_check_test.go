@@ -340,8 +340,9 @@ func TestLogErrorCountCheck_FailEarlyPerPod(t *testing.T) {
 	require.NoError(t, err)
 	assert.True(t, result.Completed)
 	require.NotNil(t, result.Error)
-	assert.Contains(t, result.Error.Title, "checkout-2 (2)")
-	assert.NotContains(t, result.Error.Title, "checkout-1")
+	require.NotNil(t, result.Error.Detail)
+	assert.Contains(t, *result.Error.Detail, "checkout-2 (2)")
+	assert.NotContains(t, *result.Error.Detail, "checkout-1")
 }
 
 func TestLogErrorCountCheck_ModeNoneNeverFails(t *testing.T) {
@@ -737,7 +738,7 @@ func TestLogErrorCountCheck_KeepsCountingWhenTheWorkloadIsGone(t *testing.T) {
 	_, err = action.Status(context.Background(), &state)
 	require.NoError(t, err)
 
-	podsErr = errors.New("Deployment checkout not found.")
+	podsErr = errors.New("Deployment checkout not found")
 	state.End = time.Now()
 	result, err := action.Status(context.Background(), &state)
 	require.NoError(t, err)

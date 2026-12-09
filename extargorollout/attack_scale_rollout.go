@@ -31,8 +31,8 @@ type ScaleArgoRolloutConfig struct {
 func getScaleArgoRolloutDescription() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          ArgoRolloutScaleActionId,
-		Label:       "Scale Argo Rollout",
-		Description: "Up-/ or downscale a Kubernetes Argo Rollout",
+		Label:       "Scale Argo rollout",
+		Description: "Up-/ or downscale a Kubernetes Argo rollout.",
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:        new(ArgoRolloutIcon),
 		Technology:  new("Kubernetes"),
@@ -40,8 +40,8 @@ func getScaleArgoRolloutDescription() action_kit_api.ActionDescription {
 			TargetType: ArgoRolloutTargetType,
 			SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 				{
-					Label:       "argo rollout",
-					Description: new("Find Argo Rollout by cluster, namespace and rollout"),
+					Label:       "Argo rollout",
+					Description: new("Find Argo rollout by cluster, namespace and rollout"),
 					Query:       "k8s.cluster-name=\"\" AND k8s.namespace=\"\" AND k8s.argo-rollout=\"\"",
 				},
 			}),
@@ -51,7 +51,7 @@ func getScaleArgoRolloutDescription() action_kit_api.ActionDescription {
 		Parameters: []action_kit_api.ActionParameter{
 			{
 				Label:        "Duration",
-				Description:  new("The duration of the action. The Argo Rollout will be scaled back to the original value after the action."),
+				Description:  new("The duration of the action. The Argo rollout will be scaled back to the original value after the action."),
 				Name:         "duration",
 				Type:         action_kit_api.ActionParameterTypeDuration,
 				DefaultValue: new("180s"),
@@ -59,7 +59,7 @@ func getScaleArgoRolloutDescription() action_kit_api.ActionDescription {
 			},
 			{
 				Name:         "replicaCount",
-				Label:        "Replica Count",
+				Label:        "Replica count",
 				Description:  new("The new replica count."),
 				Type:         action_kit_api.ActionParameterTypeInteger,
 				DefaultValue: new("1"),
@@ -80,17 +80,17 @@ func scaleArgoRollout() extcommon.KubectlOptsProvider {
 
 		var config ScaleArgoRolloutConfig
 		if err := extconversion.Convert(request.Config, &config); err != nil {
-			return nil, extension_kit.ToError("Failed to unmarshal the config.", err)
+			return nil, extension_kit.ToError("Failed to unmarshal the config", err)
 		}
 
 		rolloutDefinition := client.K8S.ArgoRolloutByNamespaceAndName(namespace, rollout)
 		if rolloutDefinition == nil {
-			return nil, extension_kit.ToError(fmt.Sprintf("Failed to find Argo Rollout %s/%s.", namespace, rollout), nil)
+			return nil, extension_kit.ToError(fmt.Sprintf("Failed to find Argo rollout %s/%s", namespace, rollout), nil)
 		}
 
 		oldReplicaCount, found, err := unstructured.NestedInt64(rolloutDefinition.Object, "spec", "replicas")
 		if err != nil {
-			return nil, extension_kit.ToError(fmt.Sprintf("Failed to find current replicaCount for Argo Rollout %s/%s.", namespace, rollout), err)
+			return nil, extension_kit.ToError(fmt.Sprintf("Failed to find current replicaCount for Argo rollout %s/%s", namespace, rollout), err)
 		}
 		if !found {
 			// Replicas is optional in Argo Rollout spec, default value is 1
@@ -118,7 +118,7 @@ func scaleArgoRollout() extcommon.KubectlOptsProvider {
 			RollbackCommand: rollbackCommand,
 			LogTargetType:   "argo-rollout",
 			LogTargetName:   fmt.Sprintf("%s/%s", namespace, rollout),
-			LogActionName:   "scale argo rollout",
+			LogActionName:   "scale Argo rollout",
 		}, nil
 	}
 }

@@ -21,8 +21,8 @@ func NewDaemonSetPodCountCheckAction(k8s *client.Client) action_kit_sdk.Action[e
 		TargetTypeLabel: "DaemonSet",
 		SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 			{
-				Label:       "daemonset",
-				Description: new("Find daemonSet by cluster, namespace and daemonSet"),
+				Label:       "DaemonSet",
+				Description: new("Find DaemonSet by cluster, namespace and DaemonSet"),
 				Query:       "k8s.cluster-name=\"\" AND k8s.namespace=\"\" AND k8s.daemonset=\"\"",
 			},
 		}),
@@ -32,7 +32,7 @@ func NewDaemonSetPodCountCheckAction(k8s *client.Client) action_kit_sdk.Action[e
 		GetDesiredAndCurrentPodCount: func(k8s *client.Client, namespace string, target string) (*int32, int32, error) {
 			d := k8s.DaemonSetByNamespaceAndName(namespace, target)
 			if d == nil {
-				return nil, 0, extension_kit.ToError(fmt.Sprintf("DaemonSet %s not found.", target), nil)
+				return nil, 0, extension_kit.ToError(fmt.Sprintf("DaemonSet %s not found", target), nil)
 			}
 			return new(d.Status.DesiredNumberScheduled), d.Status.NumberReady, nil
 		},

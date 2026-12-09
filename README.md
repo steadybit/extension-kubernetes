@@ -8,7 +8,7 @@ Learn about the capabilities of this extension in our [Reliability Hub](https://
 
 ## Configuration
 
-| Environment Variable                                             | Helm value                                                               | Meaning                                                                                                                                                            | required | default                                                              |
+| Environment variable                                             | Helm value                                                               | Meaning                                                                                                                                                            | required | default                                                              |
 |------------------------------------------------------------------|--------------------------------------------------------------------------|--------------------------------------------------------------------------------------------------------------------------------------------------------------------|----------|----------------------------------------------------------------------|
 | `STEADYBIT_EXTENSION_CLUSTER_NAME`                               | `kubernetes.clusterName`                                                 | The name of the kubernetes cluster                                                                                                                                 | yes      |                                                                      |
 | `STEADYBIT_EXTENSION_DISABLE_DISCOVERY_EXCLUDES`                 | `discovery.disableExcludes`                                              | Ignore discovery excludes specified by `steadybit.com/discovery-disabled`                                                                                          | false    | `false`                                                              |
@@ -47,19 +47,19 @@ extensions:
 ## Permissions
 
 The process requires access rights to interact with the Kubernetes
-API ([permissions in helm chart](/charts/steadybit-extension-kubernetes/templates/_permissions.tpl)).
+API ([permissions in Helm chart](/charts/steadybit-extension-kubernetes/templates/_permissions.tpl)).
 
 The cluster role for the extension requires "read" permissions for different kind of workloads in the cluster.
 If the permission is not granted to a specific resource type, those will not be discovered and cannot be attacked.
 
 To run the different attacks "write" permissions are required:
 
-- Scale Deployment/StatefulSet/DaemonSet: `update`, `patch` on the workload type
-- Rollout Restart Deployment: `patch` on `deployment`
-- Delete Pod Attack: `delete` on `pod`
-- Crash Loop Pod: `create` on `pod/exec` also needs to have an `sh` and `kill` binary in the target container
-- Error Log Count checks (read only): `get` on `pods/log`. Each followed container holds one log stream on the API server; limit them with the Helm values `logErrorCount.maxContainersPerStep` (default 20) and `logErrorCount.maxConcurrentStreams` (default 40). The log volume read by all checks is capped by `logErrorCount.maxLogMiBPerSecond` (default 10 MiB/s, roughly 0.1 CPU); beyond it, the steps reading the most stop counting
-- Envoy Gateway HTTP Route attacks: `create`, `delete` on `gateway.envoyproxy.io/backendtrafficpolicies` (see [Envoy Gateway support](#envoy-gateway-support))
+- Scale deployment/StatefulSet/DaemonSet: `update`, `patch` on the workload type
+- Rollout restart deployment: `patch` on `deployment`
+- Delete pod attack: `delete` on `pod`
+- Cause crash loop: `create` on `pod/exec` also needs to have an `sh` and `kill` binary in the target container
+- Error log count checks (read only): `get` on `pods/log`. Each followed container holds one log stream on the API server; limit them with the Helm values `logErrorCount.maxContainersPerStep` (default 20) and `logErrorCount.maxConcurrentStreams` (default 40). The log volume read by all checks is capped by `logErrorCount.maxLogMiBPerSecond` (default 10 MiB/s, roughly 0.1 CPU); beyond it, the steps reading the most stop counting
+- Envoy Gateway HTTP route attacks: `create`, `delete` on `gateway.envoyproxy.io/backendtrafficpolicies` (see [Envoy Gateway support](#envoy-gateway-support))
 
 ## Envoy Gateway support
 
@@ -79,7 +79,7 @@ When enabled, the extension discovers `HTTPRoute`s whose parent `Gateway` belong
 Detailed information about agent and extension installation in kubernetes can also be found in
 our [documentation](https://docs.steadybit.com/install-and-configure/install-agent/install-on-kubernetes).
 
-#### Recommended (via agent helm chart)
+#### Recommended (via agent Helm chart)
 
 All extensions provide a helm chart that is also integrated in the
 [helm-chart](https://github.com/steadybit/helm-charts/tree/main/charts/steadybit-agent) of the agent.
@@ -96,7 +96,7 @@ Additional configuration options can be found in
 the [helm-chart](https://github.com/steadybit/extension-kubernetes/blob/main/charts/steadybit-extension-kubernetes/values.yaml) of the
 extension.
 
-#### Alternative (via own helm chart)
+#### Alternative (via own Helm chart)
 
 If you need more control, you can install the extension via its
 dedicated [helm-chart](https://github.com/steadybit/extension-kubernetes/blob/main/charts/steadybit-extension-kubernetes).
@@ -114,7 +114,7 @@ helm upgrade steadybit-extension-kubernetes \
   steadybit-extension-kubernetes/steadybit-extension-kubernetes
 ```
 
-## Advanced Configuration
+## Advanced configuration
 
 ### Enabling/disabling advice
 
@@ -135,7 +135,7 @@ information about extension registration and how to verify.
 
 to exclude a deployment / namespace / pod from discovery you can add the label `"steadybit.com/discovery-disabled": "true"` to the resource labels
 
-## Version and Revision
+## Version and revision
 
 The version and revision of the extension:
 

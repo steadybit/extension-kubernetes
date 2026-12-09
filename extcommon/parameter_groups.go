@@ -5,7 +5,7 @@ package extcommon
 
 import "github.com/steadybit/action-kit/go/action_kit_api/v2"
 
-const groupLogFilter = "Log Filter"
+const groupLogFilter = "Log filter"
 
 var logFilterGroup = action_kit_api.ParameterGroup{
 	Name:        groupLogFilter,

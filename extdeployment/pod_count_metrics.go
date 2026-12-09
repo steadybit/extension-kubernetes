@@ -46,7 +46,7 @@ func (f PodCountMetricsAction) NewEmptyState() PodCountMetricsState {
 func (f PodCountMetricsAction) Describe() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          PodCountMetricActionId,
-		Label:       "Pod Count Metrics",
+		Label:       "Pod count metrics",
 		Description: "Collects information about pod counts (desired vs. actual count).",
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:        new("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZmlsbC1ydWxlPSJldmVub2RkIiBjbGlwLXJ1bGU9ImV2ZW5vZGQiIGQ9Ik0xMC40NSAyLjMyTDQuNjYgNS4yMlY1LjIxQzQuNjMyMTYgNS4yMjU5MSA0LjYwNDMzIDUuMjQwMjMgNC41NzcxMiA1LjI1NDIzQzQuNTM1OTEgNS4yNzU0NCA0LjQ5NjE0IDUuMjk1OTEgNC40NiA1LjMyTDcuOTMgNy4yNUM5IDYuMjYgMTAuNDMgNS42NiAxMiA1LjY2QzEzLjU3IDUuNjYgMTUgNi4yNiAxNi4wNyA3LjI1TDE5LjUgNS4zNUMxOS40MyA1LjMxIDE5LjM2IDUuMjcgMTkuMjkgNS4yNEwxMy4wOCAyLjI5QzEyLjI1IDEuOSAxMS4yOCAxLjkxIDEwLjQ1IDIuMzJaTTYuNjg4MTggOC44NTM0NEw2LjcgOC44Nkw2LjY5IDguODVDNi42ODkzOSA4Ljg1MTE1IDYuNjg4NzkgOC44NTIyOSA2LjY4ODE4IDguODUzNDRaTTYuNjg4MTggOC44NTM0NEwzLjE3IDYuOUMzLjA2IDcuMjIgMyA3LjU2IDMgNy45VjE1LjQyQzMgMTYuNTYgMy42NCAxNy41OSA0LjY2IDE4LjFMMTAuNDUgMjFDMTAuNjMgMjEuMDkgMTAuODEgMjEuMTYgMTEgMjEuMjFWMTcuNTdDOC4xNiAxNy4wOSA2IDE0LjYzIDYgMTEuNjVDNiAxMC42NDE0IDYuMjQ5MzEgOS42ODI2NSA2LjY4ODE4IDguODUzNDRaTTEzLjAxIDIxLjA3VjE3LjU4TDEzIDE3LjU3QzE1Ljg0IDE3LjA5IDE4IDE0LjYyIDE4IDExLjY1QzE4IDEwLjY0IDE3Ljc1IDkuNjkgMTcuMzEgOC44NUwyMC44MiA2LjlDMjAuOTUgNy4yMyAyMS4wMSA3LjU4IDIxLjAxIDcuOTRWMTUuMzdDMjEuMDEgMTYuNTMgMjAuMzUgMTcuNTggMTkuMyAxOC4wOEwxMy4wOSAyMS4wM0MxMy4wNiAyMS4wNSAxMy4wMSAyMS4wNyAxMy4wMSAyMS4wN1pNMTQuMTIgMTIuMDRIMTUuNjRMMTUuNjUgMTIuMDNDMTUuOTYgMTIuMDMgMTYuMjEgMTIuMjUgMTYuMjEgMTIuNTNDMTYuMjEgMTIuODEgMTUuOTYgMTMuMDMgMTUuNjUgMTMuMDNIMTQuNDVMMTMuNDMgMTQuNkMxMy4zMyAxNC43NiAxMy4xNCAxNC44NSAxMi45NCAxNC44NUgxMi45QzEyLjY4IDE0Ljg0IDEyLjQ5IDE0LjcxIDEyLjQxIDE0LjUzTDExLjA2IDExLjMzTDEwLjQyIDEyLjczQzEwLjM0IDEyLjkyIDEwLjEzIDEzLjA0IDkuOTAwMDEgMTMuMDRIOC4zODAwMUM4LjA3MDAxIDEzLjA0IDcuODIwMDEgMTIuODEgNy44MjAwMSAxMi41NEM3LjgyMDAxIDEyLjI3IDguMDcwMDEgMTIuMDQgOC4zODAwMSAxMi4wNEg5LjUyMDAxTDEwLjU2IDkuNzdDMTAuNjUgOS41OCAxMC44NSA5LjQ2IDExLjA4IDkuNDZDMTEuMzEgOS40NiAxMS41MiA5LjU5IDExLjYgOS43OEwxMy4wNCAxMy4xOUwxMy42MyAxMi4yOUMxMy43MyAxMi4xNCAxMy45MiAxMi4wNCAxNC4xMiAxMi4wNFoiIGZpbGw9IiMxRDI2MzIiLz4KPC9zdmc+Cg=="),
@@ -59,7 +59,7 @@ func (f PodCountMetricsAction) Describe() action_kit_api.ActionDescription {
 			QuantityRestriction: extutil.Ptr(action_kit_api.QuantityRestrictionExactlyOne),
 			SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 				{
-					Label:       "cluster name",
+					Label:       "Cluster name",
 					Description: new("Find cluster by name"),
 					Query:       "k8s.cluster-name=\"\"",
 				},
@@ -93,7 +93,7 @@ func (f PodCountMetricsAction) Describe() action_kit_api.ActionDescription {
 func (f PodCountMetricsAction) Prepare(_ context.Context, state *PodCountMetricsState, request action_kit_api.PrepareActionRequestBody) (*action_kit_api.PrepareResult, error) {
 	var config PodCountMetricsConfig
 	if err := extconversion.Convert(request.Config, &config); err != nil {
-		return nil, extension_kit.ToError("Failed to unmarshal the config.", err)
+		return nil, extension_kit.ToError("Failed to unmarshal the config", err)
 	}
 	state.End = time.Now().Add(time.Millisecond * time.Duration(config.Duration))
 	state.LastMetrics = make(map[string]int32)

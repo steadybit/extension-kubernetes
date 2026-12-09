@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- fix: sentence case for all user-visible labels, following the [wording guide](https://github.com/steadybit/extension-kit/blob/main/docs/wording.md)
+
 ## v2.7.6
 
 - build(deps): bump k8s.io/api from 0.37.2 to 0.37.3

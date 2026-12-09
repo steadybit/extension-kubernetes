@@ -21,8 +21,8 @@ func NewReplicaSetPodCountCheckAction(k8s *client.Client) action_kit_sdk.Action[
 		TargetTypeLabel: "ReplicaSet",
 		SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 			{
-				Label:       "replicaset",
-				Description: new("Find replicaset by cluster, namespace and replicaset"),
+				Label:       "ReplicaSet",
+				Description: new("Find ReplicaSet by cluster, namespace and ReplicaSet"),
 				Query:       "k8s.cluster-name=\"\" AND k8s.namespace=\"\" AND k8s.replicaset=\"\"",
 			},
 		}),
@@ -32,7 +32,7 @@ func NewReplicaSetPodCountCheckAction(k8s *client.Client) action_kit_sdk.Action[
 		GetDesiredAndCurrentPodCount: func(k8s *client.Client, namespace string, target string) (*int32, int32, error) {
 			rs := k8s.ReplicaSetByNamespaceAndName(namespace, target)
 			if rs == nil {
-				return nil, 0, extension_kit.ToError(fmt.Sprintf("ReplicaSet %s not found.", target), nil)
+				return nil, 0, extension_kit.ToError(fmt.Sprintf("ReplicaSet %s not found", target), nil)
 			}
 			return rs.Spec.Replicas, rs.Status.ReadyReplicas, nil
 		},

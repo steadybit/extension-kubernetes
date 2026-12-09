@@ -1,10 +1,10 @@
 Kubernetes supports the concept of replicas to support redundancy for your pods.
-You need to specify the desired replicas directly in the Kubernetes deployment or, in case your deployment is targeted by a HorizontalPodAutoScaler, in this workload resource.
+You need to specify the desired replicas directly in the Kubernetes deployment or, in case your deployment is targeted by a HorizontalPodAutoscaler, in this workload resource.
 
 *If you increase the replica, we strongly advise you to check if your application supports this.*
 
-## Deployments Without HorizontalPodAutoScaler
-When using a deployment without a HorizontalPodAutoScaler, you can specify the replicas directly within the deployment's manifest.
+## Deployments without HorizontalPodAutoscaler
+When using a deployment without a HorizontalPodAutoscaler, you can specify the replicas directly within the deployment's manifest.
 Under the hood, the deployment manages a ReplicaSet to control the desired redundancy.
 
 ```yaml
@@ -26,7 +26,7 @@ spec:
 
 [Kubernetes Documentation - Deployment Replicas](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/#replicas)
 
-## Deployments Targeted by HorizontalPodAutoScaler
+## Deployments targeted by HorizontalPodAutoscaler
 When a HorizontalPodAutoscaler targets your deployment, you should adjust the `minReplicas` property of the HorizontalPodAutoscaler and omit the `replica` property in the deployment specification.
 ```yaml
 apiVersion: apps/v1

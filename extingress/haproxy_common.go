@@ -141,14 +141,14 @@ func getConditionsParameters() []action_kit_api.ActionParameter {
 		},
 		{
 			Name:        "conditionPathPattern",
-			Label:       "Path Pattern",
+			Label:       "Path pattern",
 			Description: new("The path patterns to compare against the request URL."),
 			Type:        action_kit_api.ActionParameterTypeRegex,
 			Required:    new(false),
 		},
 		{
 			Name:         "conditionHttpMethod",
-			Label:        "HTTP Method",
+			Label:        "HTTP method",
 			Description:  new("The name of the request method."),
 			Type:         action_kit_api.ActionParameterTypeString,
 			DefaultValue: new("*"),
@@ -186,7 +186,7 @@ func getConditionsParameters() []action_kit_api.ActionParameter {
 		},
 		{
 			Name:        "conditionHttpHeader",
-			Label:       "HTTP Header",
+			Label:       "HTTP header",
 			Type:        action_kit_api.ActionParameterTypeKeyValue,
 			Description: new("The name of the HTTP header field . And a value to compare against the value of the HTTP header as a regular expression."),
 			Required:    new(false),

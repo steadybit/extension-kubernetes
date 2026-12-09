@@ -47,8 +47,8 @@ func (f DeploymentRolloutRestartAction) NewEmptyState() DeploymentRolloutRestart
 func (f DeploymentRolloutRestartAction) Describe() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          RolloutRestartActionId,
-		Label:       "Rollout Restart Deployment",
-		Description: "Execute a rollout restart for a Kubernetes deployment",
+		Label:       "Rollout restart deployment",
+		Description: "Execute a rollout restart for a Kubernetes deployment.",
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:        new("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTExLjM5IDE5LjkzTDEwLjgxIDIwLjJDMTAuMzYgMjAuNDIgOS44NCAyMC40MSA5LjM5IDIwLjE5TDMuNSAxNy4yNEMyLjk1IDE2Ljk2IDIuNiAxNi40MSAyLjYgMTUuNzlWOC4xOTAwMUMyLjYgNy41NzAwMSAyLjk0IDcuMDIwMDEgMy40OSA2Ljc0MDAxTDkuMzggMy43OTAwMUM5LjgzIDMuNTcwMDEgMTAuMzUgMy41NjAwMSAxMC44IDMuNzcwMDFMMTcuMDcgNi43NTAwMUMxNy42MyA3LjAyMDAxIDE4IDcuNTkwMDEgMTggOC4yMTAwMUMxOCA4LjY1MDAxIDE4LjM2IDkuMDEwMDEgMTguOCA5LjAxMDAxQzE5LjI0IDkuMDEwMDEgMTkuNiA4LjY1MDAxIDE5LjYgOC4yMTAwMUMxOS42IDYuOTcwMDEgMTguODggNS44MzAwMSAxNy43NiA1LjMwMDAxTDExLjUgMi4zMTAwMUMxMC42IDEuODgwMDEgOS41NyAxLjg5MDAxIDguNjcgMi4zNDAwMUwyLjc4IDUuMzAwMDFDMS42OCA1Ljg1MDAxIDEgNi45NTAwMSAxIDguMTgwMDFWMTUuNzhDMSAxNy4wMSAxLjY4IDE4LjExIDIuNzggMTguNjZMOC42NyAyMS42MUM5LjEzIDIxLjg0IDkuNjIgMjEuOTUgMTAuMTEgMjEuOTVDMTAuNiAyMS45NSAxMS4wNSAyMS44NSAxMS40OSAyMS42NEwxMi4wNyAyMS4zN0MxMi40NyAyMS4xOCAxMi42NCAyMC43IDEyLjQ1IDIwLjNDMTIuMjYgMTkuOSAxMS43OCAxOS43MyAxMS4zOCAxOS45MkwxMS4zOSAxOS45M1pNMTEuMTkgNy4xNTAwMUMxMC43MiA2Ljk0MDAxIDEwLjE2IDYuOTMwMDEgOS42OSA3LjE0MDAxTDYuMTUgOC42NzAwMUM1LjU1IDguOTMwMDEgNS4xNyA5LjQ3MDAxIDUuMTcgMTAuMDdWMTMuOTFDNS4xNyAxNC41MSA1LjU1IDE1LjA2IDYuMTUgMTUuMzFMOS42OSAxNi44NEMxMC4wOCAxNy4wMSAxMC41MSAxNy4wMyAxMC45MSAxNi45MkMxMC45NiAxMy45NCAxMi44NCAxMS40MyAxNS40NCAxMC41VjEwLjA1QzE1LjQ0IDkuNDYwMDEgMTUuMDcgOC45MzAwMSAxNC40OSA4LjY2MDAxTDExLjE4IDcuMTYwMDFMMTEuMTkgNy4xNTAwMVpNMjIuMjYgMTYuMzhDMjEuOTIgMTYuMzggMjEuNjQgMTYuNjcgMjEuNjQgMTcuMDJDMjEuNjQgMTkuMjkgMTkuODIgMjEuMTggMTcuNjQgMjEuMThDMTUuNDYgMjEuMTggMTMuNjQgMTkuMjkgMTMuNjQgMTcuMDJDMTMuNjQgMTQuNzUgMTUuNDYgMTIuODYgMTcuNjQgMTIuODZIMTguNjJMMTcuODIgMTMuNjlDMTcuNTggMTMuOTQgMTcuNTggMTQuMzUgMTcuODIgMTQuNTlDMTguMDYgMTQuODQgMTguNDUgMTQuODQgMTguNjkgMTQuNTlMMjAuNTQgMTIuNjdDMjAuNzggMTIuNDIgMjAuNzggMTIuMDEgMjAuNTQgMTEuNzZMMTguNjkgOS44NDAwMUMxOC40NSA5LjU5MDAxIDE4LjA2IDkuNTkwMDEgMTcuODIgOS44NDAwMUMxNy41OCAxMC4wOSAxNy41OCAxMC41IDE3LjgyIDEwLjc1TDE4LjYyIDExLjU4SDE3LjY0QzE0Ljc3IDExLjU4IDEyLjQgMTQuMDQgMTIuNCAxNy4wMkMxMi40IDIwIDE0Ljc3IDIyLjQ2IDE3LjY0IDIyLjQ2QzIwLjUxIDIyLjQ2IDIyLjg4IDIwIDIyLjg4IDE3LjAyQzIyLjg4IDE2LjY3IDIyLjYgMTYuMzggMjIuMjYgMTYuMzhaIiBmaWxsPSIjMUQyNjMyIi8+Cjwvc3ZnPgo="),
 		Technology:  new("Kubernetes"),
@@ -56,7 +56,7 @@ func (f DeploymentRolloutRestartAction) Describe() action_kit_api.ActionDescript
 			TargetType: DeploymentTargetType,
 			SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 				{
-					Label:       "deployment",
+					Label:       "Deployment",
 					Description: new("Find deployment by cluster, namespace and deployment"),
 					Query:       "k8s.cluster-name=\"\" AND k8s.namespace=\"\" AND k8s.deployment=\"\"",
 				},
@@ -91,7 +91,7 @@ func (f DeploymentRolloutRestartAction) Describe() action_kit_api.ActionDescript
 func (f DeploymentRolloutRestartAction) Prepare(_ context.Context, state *DeploymentRolloutRestartState, request action_kit_api.PrepareActionRequestBody) (*action_kit_api.PrepareResult, error) {
 	var config DeploymentRolloutRestartConfig
 	if err := extconversion.Convert(request.Config, &config); err != nil {
-		return nil, extension_kit.ToError("Failed to unmarshal the config.", err)
+		return nil, extension_kit.ToError("Failed to unmarshal the config", err)
 	}
 	state.Cluster = request.Target.Attributes["k8s.cluster-name"][0]
 	state.Namespace = request.Target.Attributes["k8s.namespace"][0]
@@ -110,7 +110,8 @@ func (f DeploymentRolloutRestartAction) Prepare(_ context.Context, state *Deploy
 		if strings.Contains(strings.ToLower(statusOutStr), "waiting") {
 			return &action_kit_api.PrepareResult{
 				Error: &action_kit_api.ActionKitError{
-					Title:  "Cannot start rollout restart: there is already an ongoing rollout for this deployment.",
+					Title:  "Cannot start rollout restart",
+					Detail: new("There is already an ongoing rollout for this deployment."),
 					Status: extutil.Ptr(action_kit_api.Failed),
 				},
 			}, nil

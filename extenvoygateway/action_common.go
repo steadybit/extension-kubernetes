@@ -48,7 +48,7 @@ func (a *backendTrafficPolicyAction) Prepare(ctx context.Context, state *ActionS
 	namespace := request.Target.Attributes["k8s.namespace"]
 	routeName := request.Target.Attributes[attrHttpRoute]
 	if len(namespace) == 0 || len(routeName) == 0 {
-		return nil, extension_kit.ToError("Missing required target attributes k8s.namespace and/or k8s.envoy-gateway.http-route.", nil)
+		return nil, extension_kit.ToError("Missing required target attributes k8s.namespace and/or k8s.envoy-gateway.http-route", nil)
 	}
 
 	state.Namespace = namespace[0]
@@ -172,7 +172,7 @@ func getCommonActionDescription(id, label, description string) action_kit_api.Ac
 			},
 			{
 				Name:         "percentage",
-				Label:        "Traffic Percentage",
+				Label:        "Traffic percentage",
 				Description:  new("The percentage of requests the fault is applied to."),
 				Type:         action_kit_api.ActionParameterTypePercentage,
 				DefaultValue: new("50"),
@@ -185,12 +185,12 @@ func getCommonActionDescription(id, label, description string) action_kit_api.Ac
 	}
 }
 
-// withSectionNameParameter appends the advanced sectionName parameter in the "Traffic Filter" group. Call it after
+// withSectionNameParameter appends the advanced sectionName parameter in the "Traffic filter" group. Call it after
 // the attack's own parameters so it renders last.
 func withSectionNameParameter(desc action_kit_api.ActionDescription) action_kit_api.ActionDescription {
 	desc.Parameters = append(desc.Parameters, action_kit_api.ActionParameter{
 		Name:        "sectionName",
-		Label:       "Route Rule Name",
+		Label:       "Route rule name",
 		Description: new("Optional: restrict the attack to a single named route rule (spec.rules[].name) instead of the whole route."),
 		Type:        action_kit_api.ActionParameterTypeString,
 		Required:    new(false),
