@@ -15,6 +15,7 @@
 - chore: warn again when an owner goes over the pod limit again
 - ci: run the e2e tests in five parallel suites, outside the audit (#395)
 - fix(advice): name the target in the probes validation instead of gateway (#391)
+- fix: targets no longer disappear while the extension runs its first discovery after a restart. Until that discovery has finished, the extension tells the agent that it is not ready yet instead of reporting no targets, and the agent keeps the targets it already had. Needs [agent 2.5.1](https://changelog.steadybit.com/#agent-2.5.1) or later. Argo Rollouts and Envoy Gateway HTTP routes are not covered yet.
 
 ## v2.7.5
 
