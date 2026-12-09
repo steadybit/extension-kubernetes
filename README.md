@@ -135,7 +135,7 @@ information about extension registration and how to verify.
 
 to exclude a deployment / namespace / pod from discovery you can add the label `"steadybit.com/discovery-disabled": "true"` to the resource labels
 
-## Version and Revision
+## Version and revision
 
 The version and revision of the extension:
 
