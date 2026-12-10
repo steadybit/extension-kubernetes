@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix: hints and error details state the fact or the next step directly, without "please"
 - fix: texts quote values and labels with double quotes instead of single quotes
 - fix: actions are grouped into the categories "Monitoring", "Network" and "State" instead of one flat list
 - fix: prefill query labels name what the query is filled with, without a leading "By" (e.g. "Prefill query with: Table name")

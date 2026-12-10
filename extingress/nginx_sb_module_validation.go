@@ -168,20 +168,20 @@ func validateNginxSteadybitModule(targetAttributes map[string][]string) error {
 			exists, err := client.K8S.FileExistsInPod(context.Background(), pod.Namespace, pod.Name, containerName, modulePath)
 			if err == nil && exists {
 				log.Debug().Msgf("Found ngx_steadybit_sleep_module.so at %s in pod %s/%s, but it's not loaded in nginx.conf, trying next pod", modulePath, pod.Namespace, pod.Name)
-				lastError = fmt.Errorf("ngx_steadybit_sleep_module.so exists at %s but is not loaded. Please add \"load_module %s;\" to the nginx configuration", modulePath, modulePath)
+				lastError = fmt.Errorf("ngx_steadybit_sleep_module.so exists at %s but is not loaded. Add \"load_module %s;\" to the nginx configuration", modulePath, modulePath)
 				break // Move to next pod
 			}
 		}
 
 		if lastError == nil {
-			lastError = fmt.Errorf("ngx_steadybit_sleep_module is not loaded in NGINX ingress controller pod %s/%s. Please ensure the module is installed and loaded with \"load_module /path/to/ngx_steadybit_sleep_module.so;\" in the nginx configuration at %s", pod.Namespace, pod.Name, configPath)
+			lastError = fmt.Errorf("ngx_steadybit_sleep_module is not loaded in NGINX ingress controller pod %s/%s. Make sure the module is installed and loaded with \"load_module /path/to/ngx_steadybit_sleep_module.so;\" in the nginx configuration at %s", pod.Namespace, pod.Name, configPath)
 		}
 
 		log.Debug().Msgf("Pod %s/%s does not have steadybit module, trying next pod", pod.Namespace, pod.Name)
 	}
 
 	// If we get here, none of the pods had the steadybit module
-	return fmt.Errorf("ngx_steadybit_sleep_module is not loaded in any of the NGINX ingress controller pods for IngressClass %s (checked pods: %s). Please ensure at least one controller has the module installed and loaded with \"load_module /path/to/ngx_steadybit_sleep_module.so;\". Last error: %v", ingressClassName, strings.Join(checkedPods, ", "), lastError)
+	return fmt.Errorf("ngx_steadybit_sleep_module is not loaded in any of the NGINX ingress controller pods for IngressClass %s (checked pods: %s). Make sure at least one controller has the module installed and loaded with \"load_module /path/to/ngx_steadybit_sleep_module.so;\". Last error: %v", ingressClassName, strings.Join(checkedPods, ", "), lastError)
 }
 
 // findPodsWithLabelSelectors tries to find pods with the given label selectors in the specified namespace
