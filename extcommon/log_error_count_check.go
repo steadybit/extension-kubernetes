@@ -140,6 +140,7 @@ func (f LogErrorCountCheckAction) Describe() action_kit_api.ActionDescription {
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:        new("data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjQiIGhlaWdodD0iMjQiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPHBhdGggZD0iTTUgM0gxNEwxOSA4VjEyIiBzdHJva2U9IiMxRDI2MzIiIHN0cm9rZS13aWR0aD0iMiIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+CjxwYXRoIGQ9Ik01IDNWMjFIMTIiIHN0cm9rZT0iIzFEMjYzMiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPHBhdGggZD0iTTggOUgxMiIgc3Ryb2tlPSIjMUQyNjMyIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8cGF0aCBkPSJNOCAxM0gxMSIgc3Ryb2tlPSIjMUQyNjMyIiBzdHJva2Utd2lkdGg9IjIiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgo8Y2lyY2xlIGN4PSIxNy41IiBjeT0iMTcuNSIgcj0iNC41IiBmaWxsPSIjMUQyNjMyIi8+CjxwYXRoIGQ9Ik0xNy41IDE1VjE3LjgiIHN0cm9rZT0id2hpdGUiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPGNpcmNsZSBjeD0iMTcuNSIgY3k9IjE5LjkiIHI9IjAuOCIgZmlsbD0id2hpdGUiLz4KPC9zdmc+Cg=="),
 		Technology:  new("Kubernetes"),
+		Category:    new("Monitoring"),
 
 		Kind:        action_kit_api.Check,
 		TimeControl: action_kit_api.TimeControlInternal,
@@ -162,7 +163,7 @@ func (f LogErrorCountCheckAction) Describe() action_kit_api.ActionDescription {
 			{
 				Name:         "checkMode",
 				Label:        "Fail when",
-				Description:  new("Whether the check should fail when too many error log lines are counted. Use 'Never' to only visualize the error log count."),
+				Description:  new("Whether the check should fail when too many error log lines are counted. Use \"Never (visualize only)\" to only visualize the error log count."),
 				Type:         action_kit_api.ActionParameterTypeString,
 				DefaultValue: new(string(LogErrorCountCheckModeNone)),
 				Order:        new(2),
@@ -185,7 +186,7 @@ func (f LogErrorCountCheckAction) Describe() action_kit_api.ActionDescription {
 			{
 				Name:         "maxErrorCount",
 				Label:        "Max error count",
-				Description:  new("Maximum number of error log lines allowed during the step. Ignored when 'Fail when' is 'Never'."),
+				Description:  new("Maximum number of error log lines allowed during the step. Ignored when \"Fail when\" is \"Never (visualize only)\"."),
 				Type:         action_kit_api.ActionParameterTypeInteger,
 				DefaultValue: new("0"),
 				Order:        new(3),
@@ -288,12 +289,12 @@ func (f LogErrorCountCheckAction) Prepare(_ context.Context, state *LogErrorCoun
 		errorPattern = DefaultLogErrorPattern
 	}
 	if _, err := regexp.Compile(errorPattern); err != nil {
-		return nil, extension_kit.ToError(fmt.Sprintf("Invalid error pattern '%s'", errorPattern), err)
+		return nil, extension_kit.ToError(fmt.Sprintf("Invalid error pattern \"%s\"", errorPattern), err)
 	}
 	ignorePattern := strings.TrimSpace(extutil.ToString(request.Config["ignorePattern"]))
 	if ignorePattern != "" {
 		if _, err := regexp.Compile(ignorePattern); err != nil {
-			return nil, extension_kit.ToError(fmt.Sprintf("Invalid ignore pattern '%s'", ignorePattern), err)
+			return nil, extension_kit.ToError(fmt.Sprintf("Invalid ignore pattern \"%s\"", ignorePattern), err)
 		}
 	}
 
@@ -303,7 +304,7 @@ func (f LogErrorCountCheckAction) Prepare(_ context.Context, state *LogErrorCoun
 		checkMode = LogErrorCountCheckModeNone
 	case LogErrorCountCheckModeNone, LogErrorCountCheckModeTotalExceeded, LogErrorCountCheckModePerPodExceeded:
 	default:
-		return nil, extension_kit.ToError(fmt.Sprintf("Unknown check mode '%s'", checkMode), nil)
+		return nil, extension_kit.ToError(fmt.Sprintf("Unknown check mode \"%s\"", checkMode), nil)
 	}
 
 	maxErrorCount := int(extutil.ToInt64(request.Config["maxErrorCount"]))

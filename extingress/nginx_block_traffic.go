@@ -50,8 +50,8 @@ func getNginxBlockTrafficDescription() action_kit_api.ActionDescription {
 	desc.Parameters = append(desc.Parameters,
 		action_kit_api.ActionParameter{
 			Name:         "isEnterpriseNginx",
-			Label:        "Force enterprise NGINX",
-			Description:  new("Whether to use enterprise NGINX configuration (nginx.org/server-snippets) instead of open source (nginx.ingress.kubernetes.io/configuration-snippet)."),
+			Label:        "Force F5 NGINX Ingress Controller",
+			Description:  new("Use the annotation of the F5 NGINX Ingress Controller (nginx.org/server-snippets) instead of the one of the community ingress-nginx controller (nginx.ingress.kubernetes.io/configuration-snippet). The F5 controller is detected automatically if the ingress class names it as controller (nginx.org/ingress-controller)."),
 			Type:         action_kit_api.ActionParameterTypeBoolean,
 			DefaultValue: new("false"),
 			Required:     new(false),

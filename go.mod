@@ -22,7 +22,7 @@ require (
 	github.com/steadybit/discovery-kit/go/discovery_kit_commons v0.3.2
 	github.com/steadybit/discovery-kit/go/discovery_kit_sdk v1.6.1
 	github.com/steadybit/discovery-kit/go/discovery_kit_test v1.3.0
-	github.com/steadybit/extension-kit v1.13.3
+	github.com/steadybit/extension-kit v1.13.4
 	github.com/stretchr/testify v1.12.1
 	github.com/zegl/kube-score v1.20.1-0.20260520132026-06dedc9ccce5
 	k8s.io/api v0.37.3

@@ -125,7 +125,7 @@ func (a KubectlAction) Status(_ context.Context, state *KubectlActionState) (*ac
 				Msgf("%s still running", upperFirst(state.Opts.LogActionName))
 			messages = append(messages, action_kit_api.Message{
 				Level:   extutil.Ptr(action_kit_api.Debug),
-				Message: fmt.Sprintf("%s '%s' still running", upperFirst(state.Opts.LogActionName), state.Opts.LogTargetName),
+				Message: fmt.Sprintf("%s \"%s\" still running", upperFirst(state.Opts.LogActionName), state.Opts.LogTargetName),
 			})
 		} else if exitCode == 0 {
 			log.Info().
@@ -133,7 +133,7 @@ func (a KubectlAction) Status(_ context.Context, state *KubectlActionState) (*ac
 				Msgf("%s completed successfully", state.Opts.LogActionName)
 			messages = append(messages, action_kit_api.Message{
 				Level:   extutil.Ptr(action_kit_api.Info),
-				Message: fmt.Sprintf("%s '%s' completed successfully", upperFirst(state.Opts.LogActionName), state.Opts.LogTargetName),
+				Message: fmt.Sprintf("%s \"%s\" completed successfully", upperFirst(state.Opts.LogActionName), state.Opts.LogTargetName),
 			})
 			state.CommandCompleted = true
 			if !hasDuration(&a.Description) {
@@ -253,7 +253,7 @@ func (a KubectlAction) Stop(_ context.Context, state *KubectlActionState) (*acti
 	messages := make([]action_kit_api.Message, 0)
 	messages = append(messages, action_kit_api.Message{
 		Level:   extutil.Ptr(action_kit_api.Info),
-		Message: fmt.Sprintf("%s '%s' successfully stopped.", upperFirst(state.Opts.LogActionName), state.Opts.LogTargetName),
+		Message: fmt.Sprintf("%s \"%s\" successfully stopped.", upperFirst(state.Opts.LogActionName), state.Opts.LogTargetName),
 	})
 
 	return &action_kit_api.StopResult{
@@ -262,7 +262,7 @@ func (a KubectlAction) Stop(_ context.Context, state *KubectlActionState) (*acti
 }
 
 // upperFirst capitalizes only the first letter, so action names in run messages stay sentence case
-// ("Scale ReplicaSet 'shop/checkout' completed successfully").
+// ("Scale ReplicaSet \"shop/checkout\" completed successfully").
 func upperFirst(s string) string {
 	for i, r := range s {
 		return string(unicode.ToUpper(r)) + s[i+utf8.RuneLen(r):]

@@ -148,6 +148,7 @@ func getCommonActionDescription(id, label, description string) action_kit_api.Ac
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Description: description,
 		Technology:  new("Kubernetes"),
+		Category:    new("Network"),
 		Icon:        new(EnvoyGatewayIcon),
 		TargetSelection: new(action_kit_api.TargetSelection{
 			TargetType: EnvoyGatewayHttpRouteTargetType,

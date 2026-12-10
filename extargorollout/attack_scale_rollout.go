@@ -36,6 +36,7 @@ func getScaleArgoRolloutDescription() action_kit_api.ActionDescription {
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Icon:        new(ArgoRolloutIcon),
 		Technology:  new("Kubernetes"),
+		Category:    new("State"),
 		TargetSelection: new(action_kit_api.TargetSelection{
 			TargetType: ArgoRolloutTargetType,
 			SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{

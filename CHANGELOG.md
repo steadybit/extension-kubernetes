@@ -2,6 +2,17 @@
 
 ## Unreleased
 
+- fix: the pod count check's "Check mode" description quotes the options "At least once" and "All the time"
+- fix: CPU, memory and ephemeral storage request advice asks to confirm the request directly, without "please"
+- fix: hints and error details state the fact or the next step directly, without "please"
+- fix: texts quote values and labels with double quotes instead of single quotes
+- fix: actions are grouped into the categories "Monitoring", "Network" and "State" instead of one flat list
+- fix: prefill query labels name what the query is filled with, without a leading "By" (e.g. "Prefill query with: Argo rollout")
+- fix: "Force enterprise NGINX" is now "Force F5 NGINX Ingress Controller", with a description of what it switches
+- fix: node prefill descriptions say that they find the nodes running pods of a deployment, StatefulSet or DaemonSet
+- fix: "Trigger restart Argo rollout" is now "Trigger Argo rollout restart"
+- fix: the pod count check's "Status check mode" is called "Check mode", like in the monitoring checks
+- fix: wording of the event logs action description and the HAProxy HTTP header parameter description
 - fix: sentence case for all user-visible labels, following the [wording guide](https://github.com/steadybit/extension-kit/blob/main/docs/wording.md)
 
 ## v2.7.6

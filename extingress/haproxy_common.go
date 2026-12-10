@@ -188,7 +188,7 @@ func getConditionsParameters() []action_kit_api.ActionParameter {
 			Name:        "conditionHttpHeader",
 			Label:       "HTTP header",
 			Type:        action_kit_api.ActionParameterTypeKeyValue,
-			Description: new("The name of the HTTP header field . And a value to compare against the value of the HTTP header as a regular expression."),
+			Description: new("The name of the HTTP header field and a regular expression its value must match."),
 			Required:    new(false),
 		},
 	}

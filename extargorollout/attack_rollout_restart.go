@@ -42,17 +42,19 @@ func (a *ArgoRolloutRestartAction) NewEmptyState() ArgoRolloutRestartState {
 func (a *ArgoRolloutRestartAction) Describe() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          ArgoRolloutRestartActionId,
-		Label:       "Trigger restart Argo rollout",
+		Label:       "Trigger Argo rollout restart",
 		Description: "Trigger a restart of an Argo rollout by patching spec.restartAt.",
 		Icon:        new(ArgoRolloutIcon),
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Technology:  new("Kubernetes"),
+		Category:    new("State"),
 		TargetSelection: new(action_kit_api.TargetSelection{
 			TargetType: ArgoRolloutTargetType,
 			SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
 				{
-					Label: "By cluster, namespace and rollout",
-					Query: "k8s.cluster-name=\"\" AND k8s.namespace=\"\" AND k8s.argo-rollout=\"\"",
+					Label:       "Argo rollout",
+					Description: new("Find Argo rollout by cluster, namespace and rollout"),
+					Query:       "k8s.cluster-name=\"\" AND k8s.namespace=\"\" AND k8s.argo-rollout=\"\"",
 				},
 			}),
 		}),
