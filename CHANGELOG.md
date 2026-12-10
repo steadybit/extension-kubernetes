@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix: node prefill descriptions say that they find the nodes running pods of a deployment, StatefulSet or DaemonSet
 - fix: "Trigger restart Argo rollout" is now "Trigger Argo rollout restart"
 - fix: the pod count check's "Status check mode" is called "Check mode", like in the monitoring checks
 - fix: wording of the event logs action description and the HAProxy HTTP header parameter description

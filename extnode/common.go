@@ -25,17 +25,17 @@ var (
 			},
 			{
 				Label:       "Kubernetes deployment",
-				Description: new("Find node by cluster, namespace and deployment"),
+				Description: new("Find nodes running pods of a deployment"),
 				Query:       "k8s.cluster-name=\"\" and k8s.namespace=\"\" and k8s.deployment=\"\"",
 			},
 			{
 				Label:       "Kubernetes StatefulSet",
-				Description: new("Find node by cluster, namespace and StatefulSet"),
+				Description: new("Find nodes running pods of a StatefulSet"),
 				Query:       "k8s.cluster-name=\"\" and k8s.namespace=\"\" and k8s.statefulset=\"\"",
 			},
 			{
 				Label:       "Kubernetes DaemonSet",
-				Description: new("Find node by cluster, namespace and DaemonSet"),
+				Description: new("Find nodes running pods of a DaemonSet"),
 				Query:       "k8s.cluster-name=\"\" and k8s.namespace=\"\" and k8s.daemonset=\"\"",
 			},
 		}),
