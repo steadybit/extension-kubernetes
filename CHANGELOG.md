@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix: "Trigger restart Argo rollout" is now "Trigger Argo rollout restart"
 - fix: the pod count check's "Status check mode" is called "Check mode", like in the monitoring checks
 - fix: wording of the event logs action description and the HAProxy HTTP header parameter description
 - fix: sentence case for all user-visible labels, following the [wording guide](https://github.com/steadybit/extension-kit/blob/main/docs/wording.md)

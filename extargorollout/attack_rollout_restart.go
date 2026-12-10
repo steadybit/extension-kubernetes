@@ -42,7 +42,7 @@ func (a *ArgoRolloutRestartAction) NewEmptyState() ArgoRolloutRestartState {
 func (a *ArgoRolloutRestartAction) Describe() action_kit_api.ActionDescription {
 	return action_kit_api.ActionDescription{
 		Id:          ArgoRolloutRestartActionId,
-		Label:       "Trigger restart Argo rollout",
+		Label:       "Trigger Argo rollout restart",
 		Description: "Trigger a restart of an Argo rollout by patching spec.restartAt.",
 		Icon:        new(ArgoRolloutIcon),
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
