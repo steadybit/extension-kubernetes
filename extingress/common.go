@@ -67,6 +67,7 @@ func getCommonActionDescription(targetType, id, label, description, icon string)
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Description: description,
 		Technology:  new("Kubernetes"),
+		Category:    new("Network"),
 		Icon:        new(icon),
 		TargetSelection: new(action_kit_api.TargetSelection{
 			TargetType: targetType,

@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix: actions are grouped into the categories "Monitoring", "Network" and "State" instead of one flat list
 - fix: prefill query labels name what the query is filled with, without a leading "By" (e.g. "Prefill query with: Table name")
 - fix: "Force enterprise NGINX" is now "Force F5 NGINX Ingress Controller", with a description of what it switches
 - fix: node prefill descriptions say that they find the nodes running pods of a deployment, StatefulSet or DaemonSet

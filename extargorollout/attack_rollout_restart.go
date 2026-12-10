@@ -47,6 +47,7 @@ func (a *ArgoRolloutRestartAction) Describe() action_kit_api.ActionDescription {
 		Icon:        new(ArgoRolloutIcon),
 		Version:     extbuild.GetSemverVersionStringOrUnknown(),
 		Technology:  new("Kubernetes"),
+		Category:    new("State"),
 		TargetSelection: new(action_kit_api.TargetSelection{
 			TargetType: ArgoRolloutTargetType,
 			SelectionTemplates: new([]action_kit_api.TargetSelectionTemplate{
