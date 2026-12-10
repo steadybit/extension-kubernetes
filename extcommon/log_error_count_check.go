@@ -163,7 +163,7 @@ func (f LogErrorCountCheckAction) Describe() action_kit_api.ActionDescription {
 			{
 				Name:         "checkMode",
 				Label:        "Fail when",
-				Description:  new("Whether the check should fail when too many error log lines are counted. Use \"Never\" to only visualize the error log count."),
+				Description:  new("Whether the check should fail when too many error log lines are counted. Use \"Never (visualize only)\" to only visualize the error log count."),
 				Type:         action_kit_api.ActionParameterTypeString,
 				DefaultValue: new(string(LogErrorCountCheckModeNone)),
 				Order:        new(2),
@@ -186,7 +186,7 @@ func (f LogErrorCountCheckAction) Describe() action_kit_api.ActionDescription {
 			{
 				Name:         "maxErrorCount",
 				Label:        "Max error count",
-				Description:  new("Maximum number of error log lines allowed during the step. Ignored when \"Fail when\" is \"Never\"."),
+				Description:  new("Maximum number of error log lines allowed during the step. Ignored when \"Fail when\" is \"Never (visualize only)\"."),
 				Type:         action_kit_api.ActionParameterTypeInteger,
 				DefaultValue: new("0"),
 				Order:        new(3),
