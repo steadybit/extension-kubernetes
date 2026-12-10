@@ -163,7 +163,7 @@ func (f LogErrorCountCheckAction) Describe() action_kit_api.ActionDescription {
 			{
 				Name:         "checkMode",
 				Label:        "Fail when",
-				Description:  new("Whether the check should fail when too many error log lines are counted. Use 'Never' to only visualize the error log count."),
+				Description:  new("Whether the check should fail when too many error log lines are counted. Use \"Never\" to only visualize the error log count."),
 				Type:         action_kit_api.ActionParameterTypeString,
 				DefaultValue: new(string(LogErrorCountCheckModeNone)),
 				Order:        new(2),
@@ -186,7 +186,7 @@ func (f LogErrorCountCheckAction) Describe() action_kit_api.ActionDescription {
 			{
 				Name:         "maxErrorCount",
 				Label:        "Max error count",
-				Description:  new("Maximum number of error log lines allowed during the step. Ignored when 'Fail when' is 'Never'."),
+				Description:  new("Maximum number of error log lines allowed during the step. Ignored when \"Fail when\" is \"Never\"."),
 				Type:         action_kit_api.ActionParameterTypeInteger,
 				DefaultValue: new("0"),
 				Order:        new(3),
@@ -289,12 +289,12 @@ func (f LogErrorCountCheckAction) Prepare(_ context.Context, state *LogErrorCoun
 		errorPattern = DefaultLogErrorPattern
 	}
 	if _, err := regexp.Compile(errorPattern); err != nil {
-		return nil, extension_kit.ToError(fmt.Sprintf("Invalid error pattern '%s'", errorPattern), err)
+		return nil, extension_kit.ToError(fmt.Sprintf("Invalid error pattern \"%s\"", errorPattern), err)
 	}
 	ignorePattern := strings.TrimSpace(extutil.ToString(request.Config["ignorePattern"]))
 	if ignorePattern != "" {
 		if _, err := regexp.Compile(ignorePattern); err != nil {
-			return nil, extension_kit.ToError(fmt.Sprintf("Invalid ignore pattern '%s'", ignorePattern), err)
+			return nil, extension_kit.ToError(fmt.Sprintf("Invalid ignore pattern \"%s\"", ignorePattern), err)
 		}
 	}
 
@@ -304,7 +304,7 @@ func (f LogErrorCountCheckAction) Prepare(_ context.Context, state *LogErrorCoun
 		checkMode = LogErrorCountCheckModeNone
 	case LogErrorCountCheckModeNone, LogErrorCountCheckModeTotalExceeded, LogErrorCountCheckModePerPodExceeded:
 	default:
-		return nil, extension_kit.ToError(fmt.Sprintf("Unknown check mode '%s'", checkMode), nil)
+		return nil, extension_kit.ToError(fmt.Sprintf("Unknown check mode \"%s\"", checkMode), nil)
 	}
 
 	maxErrorCount := int(extutil.ToInt64(request.Config["maxErrorCount"]))

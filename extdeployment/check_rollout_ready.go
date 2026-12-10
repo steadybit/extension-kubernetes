@@ -109,7 +109,7 @@ func (f CheckDeploymentRolloutStatusAction) Status(_ context.Context, state *Che
 		return new(action_kit_api.StatusResult{
 			Completed: true,
 			Error: new(action_kit_api.ActionKitError{
-				Title:  fmt.Sprintf("Timed out waiting for deployment '%s' in namespace '%s' to complete rollout", state.Deployment, state.Namespace),
+				Title:  fmt.Sprintf("Timed out waiting for deployment \"%s\" in namespace \"%s\" to complete rollout", state.Deployment, state.Namespace),
 				Status: extutil.Ptr(action_kit_api.Failed),
 			}),
 		}), nil

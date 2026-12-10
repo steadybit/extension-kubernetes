@@ -82,7 +82,7 @@ func scaleReplicaSet() extcommon.KubectlOptsProvider {
 			if workloadTypes[0] == "deployment" {
 				return nil, extension_kit.ExtensionError{
 					Title:  "ReplicaSet is controlled by a deployment",
-					Detail: new("Scaling a ReplicaSet that a deployment controls has no effect. Use the 'Scale deployment' action instead."),
+					Detail: new("Scaling a ReplicaSet that a deployment controls has no effect. Use the \"Scale deployment\" action instead."),
 				}
 			}
 		}
