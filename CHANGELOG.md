@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix: the pod count check's "Check mode" description quotes the options "At least once" and "All the time"
 - fix: CPU, memory and ephemeral storage request advice asks to confirm the request directly, without "please"
 - fix: hints and error details state the fact or the next step directly, without "please"
 - fix: texts quote values and labels with double quotes instead of single quotes

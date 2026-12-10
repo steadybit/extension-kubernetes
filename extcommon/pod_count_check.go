@@ -157,7 +157,7 @@ func (f PodCountCheckAction) Describe() action_kit_api.ActionDescription {
 			{
 				Name:         "statusCheckMode",
 				Label:        "Check mode",
-				Description:  new("How often should the status be expected? At least once: the condition has to be fulfilled at least once within the given duration. All the time: the condition has to be fulfilled during the complete duration."),
+				Description:  new("How often should the status be expected? \"At least once\": the condition has to be fulfilled at least once within the given duration. \"All the time\": the condition has to be fulfilled during the complete duration."),
 				Type:         action_kit_api.ActionParameterTypeString,
 				DefaultValue: new(string(StatusCheckModeAtLeastOnce)),
 				Order:        new(3),
