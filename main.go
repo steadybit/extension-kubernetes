@@ -248,5 +248,3 @@ func getExtensionList() ExtensionListResponse {
 		AdviceList:    advice_kit_sdk.GetAdviceList(),
 	}
 }
-
-// test: change detection of extension-kit#236 (full mode)
