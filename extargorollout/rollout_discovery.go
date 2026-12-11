@@ -57,11 +57,12 @@ func (d *rolloutDiscovery) Describe() discovery_kit_api.DiscoveryDescription {
 
 func (d *rolloutDiscovery) DescribeTarget() discovery_kit_api.TargetDescription {
 	return discovery_kit_api.TargetDescription{
-		Id:       ArgoRolloutTargetType,
-		Label:    discovery_kit_api.PluralLabel{One: "Kubernetes Argo rollout", Other: "Kubernetes Argo rollouts"},
-		Category: new("Kubernetes"),
-		Version:  extbuild.GetSemverVersionStringOrUnknown(),
-		Icon:     new(ArgoRolloutIcon),
+		Id:         ArgoRolloutTargetType,
+		Label:      discovery_kit_api.PluralLabel{One: "Kubernetes Argo rollout", Other: "Kubernetes Argo rollouts"},
+		ShortLabel: &discovery_kit_api.PluralLabel{One: "Argo rollout", Other: "Argo rollouts"},
+		Category:   new("Kubernetes"),
+		Version:    extbuild.GetSemverVersionStringOrUnknown(),
+		Icon:       new(ArgoRolloutIcon),
 		Table: discovery_kit_api.Table{
 			Columns: []discovery_kit_api.Column{
 				{Attribute: "k8s.argo-rollout"},
