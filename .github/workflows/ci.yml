@@ -19,8 +19,15 @@ concurrency:
 
 jobs:
   extension-ci:
-    uses: steadybit/extension-kit/.github/workflows/reusable-extension-ci.yml@main # NOSONAR githubactions:S7637 - our own action
+    uses: steadybit/extension-kit/.github/workflows/reusable-extension-ci.yml@ci/skip-unchanged-paths # NOSONAR githubactions:S7637 - our own action
     with:
+      # TEST ONLY (do not merge): ci.yml is listed so that this PR's first run detects "skip".
+      ci_skip_paths: |
+        *.md
+        docs/**
+        LICENSE
+        .trivyignore.yml
+        .github/workflows/ci.yml
       # The e2e suites run in parallel jobs of about 10 minutes, alongside the image build; the audit waits
       # for them: cluster-wide, the third-party controllers (NGINX, NGINX with the Steadybit module, other
       # add-ons), and namespaced via a role.
