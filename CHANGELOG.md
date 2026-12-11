@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- fix: kubectl v1.37.4 with golang.org/x/net v0.62.0 and golang.org/x/text v0.43.0 (CVE-2026-78661, CVE-2026-78669, CVE-2026-56851)
 - fix: the pod count check's "Check mode" description quotes the options "At least once" and "All the time"
 - fix: CPU, memory and ephemeral storage request advice asks to confirm the request directly, without "please"
 - fix: hints and error details state the fact or the next step directly, without "please"
