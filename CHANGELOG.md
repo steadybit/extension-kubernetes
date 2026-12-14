@@ -14,7 +14,6 @@
 - chore(deps): update action_kit_sdk to v1.4.3 and discovery_kit_sdk to v1.5.2
 - chore(deps): update discovery_kit_sdk to v1.5.3
 - chore(deps): update discovery_kit_sdk to v1.6.0
-- chore: deprecate HAProxy Delay Traffic and HAProxy Block Traffic (#398)
 - chore: deprecate HAProxy Delay Traffic and HAProxy Block Traffic; they support the HAProxy Kubernetes Ingress Controller up to 3.2.x, 3.4.0 and later are not supported and support is not planned; both actions will be removed in a future release
 - chore: log each klog line once
 - chore: reduce repeated lines in the pod log
