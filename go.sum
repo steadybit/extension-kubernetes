@@ -150,8 +150,8 @@ github.com/steadybit/action-kit/go/action_kit_api/v2 v2.11.2 h1:EZkx8XvjFy/BwFdR
 github.com/steadybit/action-kit/go/action_kit_api/v2 v2.11.2/go.mod h1:jPoUB2nQIaiYWt90VbxhNw4d/mNSiu7xLCoJyfz9DFg=
 github.com/steadybit/action-kit/go/action_kit_sdk v1.4.4 h1:AuU5zY4qxl7n3sqmizGl94amHOLXYBn1XFzQ1Jr9b+M=
 github.com/steadybit/action-kit/go/action_kit_sdk v1.4.4/go.mod h1:Ks6cpl8DfiHg298RrI4BySEWVS1gKo/zibBX8zcNCVc=
-github.com/steadybit/action-kit/go/action_kit_test v1.4.18 h1:ASntW8VO7+fu1XBZvuIfThzQXne7aKa8b3nHDRbad+Q=
-github.com/steadybit/action-kit/go/action_kit_test v1.4.18/go.mod h1:yjxh3MfzozjpCGkFsOhkAXnkKsjsPncyZSY4W/VTCZE=
+github.com/steadybit/action-kit/go/action_kit_test v1.4.19 h1:5WmQrQ0ffPrkGOMV8sWnxLumrNCve91v/v2dc6Y1hrc=
+github.com/steadybit/action-kit/go/action_kit_test v1.4.19/go.mod h1:yjxh3MfzozjpCGkFsOhkAXnkKsjsPncyZSY4W/VTCZE=
 github.com/steadybit/advice-kit/go/advice_kit_api v1.2.5 h1:LPtnmR683w2xwsFGFtkgRQw1zbJuH53Jnp2OXOB/O/8=
 github.com/steadybit/advice-kit/go/advice_kit_api v1.2.5/go.mod h1:mdMoYJSX1eKf1DFaoS5agByizoOOprKPNQEbgHb42mY=
 github.com/steadybit/advice-kit/go/advice_kit_sdk v1.1.3 h1:6sbkSPhUZegLDbYmXDi10sB+eICreilPUYein6Dv4aQ=
