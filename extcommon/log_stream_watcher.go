@@ -433,7 +433,7 @@ func (w *logWatcher) read(key string, cursor *ContainerLogCursor, previous bool)
 		return err
 	}
 	defer func() { _ = stream.Close() }()
-	err = countLogLines(&countingReader{reader: stream, count: &w.bytesRead}, cursor, w.errorMatcher, w.ignoreRegex, w.end, tail, &w.mu)
+	err = w.countLines(&countingReader{reader: stream, count: &w.bytesRead}, cursor, tail)
 	if w.streamsCtx.Err() != nil {
 		// closed on purpose
 		return nil

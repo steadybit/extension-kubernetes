@@ -417,7 +417,12 @@ func TestLogErrorCountCheck_ReportsLogReadFailuresAsWarnings(t *testing.T) {
 	assert.Contains(t, (*result.Messages)[0].Message, "forbidden")
 }
 
-func TestCountLogLines_TruncatesLongLinesAndSkipsUnparsable(t *testing.T) {
+// newTestWatcher returns a watcher that counts lines with the default error pattern up to until.
+func newTestWatcher(until time.Time) *logWatcher {
+	return &logWatcher{errorMatcher: regexp.MustCompile(DefaultLogErrorPattern), end: until}
+}
+
+func TestCountLines_TruncatesLongLinesAndSkipsUnparsable(t *testing.T) {
 	ts := time.Date(2026, 10, 15, 8, 0, 0, 0, time.UTC)
 	long := strings.Repeat("x", logMaxLineLength*2) + " ERROR"
 	input := strings.Join([]string{
@@ -428,7 +433,7 @@ func TestCountLogLines_TruncatesLongLinesAndSkipsUnparsable(t *testing.T) {
 	}, "\n")
 	cursor := &ContainerLogCursor{LastTime: ts}
 
-	err := countLogLines(strings.NewReader(input), cursor, regexp.MustCompile(DefaultLogErrorPattern), nil, time.Time{}, nil, &sync.Mutex{})
+	err := newTestWatcher(time.Time{}).countLines(strings.NewReader(input), cursor, nil)
 
 	require.NoError(t, err)
 	assert.Equal(t, 2, cursor.Lines)
@@ -441,47 +446,46 @@ type failingReader struct{ err error }
 
 func (r failingReader) Read([]byte) (int, error) { return 0, r.err }
 
-func TestCountLogLines_LeavesALineOfABrokenStreamForTheNextRead(t *testing.T) {
+func TestCountLines_LeavesALineOfABrokenStreamForTheNextRead(t *testing.T) {
 	ts := time.Date(2026, 10, 15, 8, 0, 0, 0, time.UTC)
 	first := ts.Format(time.RFC3339Nano) + " INFO ok\n"
 	second := ts.Add(time.Millisecond).Format(time.RFC3339Nano) + " something went wrong: ERROR\n"
 	cursor := &ContainerLogCursor{LastTime: ts}
-	errorRegex := regexp.MustCompile(DefaultLogErrorPattern)
 
 	// the connection breaks in the middle of the second line, before the error marker
 	broken := io.MultiReader(strings.NewReader(first+second[:len(second)-10]), failingReader{err: io.ErrUnexpectedEOF})
-	err := countLogLines(broken, cursor, errorRegex, nil, time.Time{}, nil, &sync.Mutex{})
+	err := newTestWatcher(time.Time{}).countLines(broken, cursor, nil)
 	require.ErrorIs(t, err, io.ErrUnexpectedEOF)
 	assert.Equal(t, 1, cursor.Lines)
 	assert.Equal(t, 0, cursor.Errors)
 
 	// the next read (sinceTime truncated to the second) returns both lines completely
-	err = countLogLines(strings.NewReader(first+second), cursor, errorRegex, nil, time.Time{}, nil, &sync.Mutex{})
+	err = newTestWatcher(time.Time{}).countLines(strings.NewReader(first+second), cursor, nil)
 	require.NoError(t, err)
 	assert.Equal(t, 2, cursor.Lines)
 	assert.Equal(t, 1, cursor.Errors)
 }
 
-func TestCountLogLines_CountsUnterminatedLastLineAtTheEndOfTheStream(t *testing.T) {
+func TestCountLines_CountsUnterminatedLastLineAtTheEndOfTheStream(t *testing.T) {
 	ts := time.Date(2026, 10, 15, 8, 0, 0, 0, time.UTC)
 	cursor := &ContainerLogCursor{LastTime: ts}
 	input := ts.Format(time.RFC3339Nano) + " INFO starting\n" + ts.Add(time.Millisecond).Format(time.RFC3339Nano) + " FATAL crashed without newline"
 
-	err := countLogLines(strings.NewReader(input), cursor, regexp.MustCompile(DefaultLogErrorPattern), nil, time.Time{}, nil, &sync.Mutex{})
+	err := newTestWatcher(time.Time{}).countLines(strings.NewReader(input), cursor, nil)
 
 	require.NoError(t, err)
 	assert.Equal(t, 2, cursor.Lines)
 	assert.Equal(t, 1, cursor.Errors)
 }
 
-func TestCountLogLines_IgnoresLinesAfterTheEndOfTheStep(t *testing.T) {
+func TestCountLines_IgnoresLinesAfterTheEndOfTheStep(t *testing.T) {
 	ts := time.Date(2026, 10, 15, 8, 0, 0, 0, time.UTC)
 	cursor := &ContainerLogCursor{LastTime: ts}
 	input := ts.Add(time.Second).Format(time.RFC3339Nano) + " ERROR within the step\n" +
 		ts.Add(10*time.Second).Format(time.RFC3339Nano) + " ERROR at the end\n" +
 		ts.Add(11*time.Second).Format(time.RFC3339Nano) + " ERROR after the step\n"
 
-	err := countLogLines(strings.NewReader(input), cursor, regexp.MustCompile(DefaultLogErrorPattern), nil, ts.Add(10*time.Second), nil, &sync.Mutex{})
+	err := newTestWatcher(ts.Add(10*time.Second)).countLines(strings.NewReader(input), cursor, nil)
 
 	require.NoError(t, err)
 	assert.Equal(t, 2, cursor.Lines)
@@ -590,12 +594,11 @@ func TestLogErrorCountCheck_LinesBeforeTheStepDontCutTheTail(t *testing.T) {
 	assert.Nil(t, result.Messages)
 }
 
-func TestCountLogLines_DetectsACutTail(t *testing.T) {
+func TestCountLines_DetectsACutTail(t *testing.T) {
 	position := time.Date(2026, 12, 16, 10, 0, 0, 500_000_000, time.UTC)
 	line := func(offset time.Duration) string {
 		return position.Add(offset).Format(time.RFC3339Nano) + " ERROR\n"
 	}
-	errorRegex := regexp.MustCompile(DefaultLogErrorPattern)
 	tests := []struct {
 		name     string
 		input    string
@@ -612,13 +615,13 @@ func TestCountLogLines_DetectsACutTail(t *testing.T) {
 			cut := 0
 			tail := &logTail{lines: 3, end: position.Add(10 * time.Millisecond), cut: func() { cut++ }}
 			cursor := &ContainerLogCursor{LastTime: position}
-			require.NoError(t, countLogLines(strings.NewReader(tt.input), cursor, errorRegex, nil, time.Time{}, tail, &sync.Mutex{}))
+			require.NoError(t, newTestWatcher(time.Time{}).countLines(strings.NewReader(tt.input), cursor, tail))
 			assert.Equal(t, tt.wantCuts, cut)
 		})
 	}
 }
 
-func TestCountLogLines_TailEndsWhenTheFirstLineArrives(t *testing.T) {
+func TestCountLines_TailEndsWhenTheFirstLineArrives(t *testing.T) {
 	requested := time.Now().Add(-time.Minute)
 	tests := []struct {
 		name     string
@@ -639,13 +642,13 @@ func TestCountLogLines_TailEndsWhenTheFirstLineArrives(t *testing.T) {
 			cut := 0
 			tail := &logTail{lines: 3, requested: requested, cut: func() { cut++ }}
 			cursor := &ContainerLogCursor{LastTime: requested}
-			require.NoError(t, countLogLines(strings.NewReader(input.String()), cursor, regexp.MustCompile(DefaultLogErrorPattern), nil, time.Time{}, tail, &sync.Mutex{}))
+			require.NoError(t, newTestWatcher(time.Time{}).countLines(strings.NewReader(input.String()), cursor, tail))
 			assert.Equal(t, tt.wantCuts, cut)
 		})
 	}
 }
 
-func TestCountLogLines_CountsOutOfOrderLinesWithinARead(t *testing.T) {
+func TestCountLines_CountsOutOfOrderLinesWithinARead(t *testing.T) {
 	ts := time.Date(2026, 10, 15, 8, 0, 0, 0, time.UTC)
 	input := strings.Join([]string{
 		ts.Add(5*time.Millisecond).Format(time.RFC3339Nano) + " INFO stdout",
@@ -653,15 +656,14 @@ func TestCountLogLines_CountsOutOfOrderLinesWithinARead(t *testing.T) {
 		"",
 	}, "\n")
 	cursor := &ContainerLogCursor{LastTime: ts}
-	errorRegex := regexp.MustCompile(DefaultLogErrorPattern)
 
-	require.NoError(t, countLogLines(strings.NewReader(input), cursor, errorRegex, nil, time.Time{}, nil, &sync.Mutex{}))
+	require.NoError(t, newTestWatcher(time.Time{}).countLines(strings.NewReader(input), cursor, nil))
 	assert.Equal(t, 2, cursor.Lines)
 	assert.Equal(t, 1, cursor.Errors)
 	assert.Equal(t, ts.Add(5*time.Millisecond), cursor.LastTime)
 
 	// reading the same second again does not count anything twice
-	require.NoError(t, countLogLines(strings.NewReader(input), cursor, errorRegex, nil, time.Time{}, nil, &sync.Mutex{}))
+	require.NoError(t, newTestWatcher(time.Time{}).countLines(strings.NewReader(input), cursor, nil))
 	assert.Equal(t, 2, cursor.Lines)
 	assert.Equal(t, 1, cursor.Errors)
 }
