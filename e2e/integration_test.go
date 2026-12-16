@@ -183,10 +183,15 @@ func clusterWideExtension() *e2e.HelmExtensionFactory {
 				"--set", "logging.level=DEBUG",
 				"--set", "discovery.disabled.argoRollout=false",
 				"--set", "discovery.disabled.envoyGateway=false",
+				"--set", "logErrorCount.maxLogMiBPerSecond=" + e2eLogBudgetMiBPerSecond,
 			}
 		},
 	}
 }
+
+// e2eLogBudgetMiBPerSecond is well below the log flood of testLogErrorCountCheckVolumeBudget (about 4 MB/s), but lets it
+// run for a few seconds before the budget is exceeded, so some errors are counted first.
+const e2eLogBudgetMiBPerSecond = "1"
 
 func TestWithMinikube(t *testing.T) {
 	e2e.WithDefaultMinikube(t, clusterWideExtension(), testCases)
@@ -221,6 +226,7 @@ func TestWithMinikubeViaRole(t *testing.T) {
 				"--set", "clusterRoleBinding.create=false",
 				"--set", "discovery.disabled.argoRollout=false",
 				"--set", "discovery.disabled.envoyGateway=false",
+				"--set", "logErrorCount.maxLogMiBPerSecond=" + e2eLogBudgetMiBPerSecond,
 				"--namespace", "default",
 			}
 		},
@@ -451,10 +457,11 @@ func testDiscovery(t *testing.T, m *e2e.Minikube, e *e2e.Extension) {
 	require.NoError(t, err)
 	assert.Equal(t, enrichmentData.EnrichmentDataType, extcontainer.KubernetesContainerEnrichmentDataType)
 	assert.Equal(t, enrichmentData.Attributes["k8s.container.name"][0], "nginx")
-	assert.Equal(t, enrichmentData.Attributes["k8s.container.image"][0], "nginx:stable-alpine")
+	// containerd reports the fully qualified image name
+	assert.Contains(t, []string{"nginx:stable-alpine", "docker.io/library/nginx:stable-alpine"}, enrichmentData.Attributes["k8s.container.image"][0])
 	assert.Equal(t, enrichmentData.Attributes["k8s.pod.label.app"][0], "nginx")
 	assert.Equal(t, enrichmentData.Attributes["k8s.namespace"][0], "default")
-	assert.Equal(t, enrichmentData.Attributes["k8s.node.name"][0], "e2e-docker")
+	assert.Equal(t, m.Profile, enrichmentData.Attributes["k8s.node.name"][0])
 	assert.NotContains(t, enrichmentData.Attributes, "k8s.label.app")
 
 	podNames := make([]string, 0, len(nginx.Pods))
@@ -481,7 +488,7 @@ func testDiscovery(t *testing.T, m *e2e.Minikube, e *e2e.Extension) {
 		})
 		require.NoError(t, err)
 		assert.Equal(t, target.TargetType, extnode.NodeTargetType)
-		assert.Equal(t, "e2e-docker", target.Attributes["host.hostname"][0])
+		assert.Equal(t, m.Profile, target.Attributes["host.hostname"][0])
 	}
 
 	// Initialize HAProxy and test resources
@@ -1209,7 +1216,9 @@ func testLogErrorCountCheckVolumeBudget(t *testing.T, m *e2e.Minikube, e *e2e.Ex
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
 	defer cancel()
 
-	// a pod flooding its log with 1 KiB lines, far above the default budget of 10 MiB/s
+	// A pod flooding its log with 1 KiB lines at about 4 MB/s. An unthrottled flood writes hundreds of MB/s with
+	// containerd, so the current log file grows to gigabytes before the kubelet rotates it; the kubelet scans the file
+	// from its start to the sinceTime of a stream and never reaches it, so the stream delivers nothing.
 	floodName := "log-error-flood"
 	one := int32(1)
 	flood, _, err := m.CreateDeployment(&appsv1.Deployment{
@@ -1224,7 +1233,7 @@ func testLogErrorCountCheckVolumeBudget(t *testing.T, m *e2e.Minikube, e *e2e.Ex
 					Containers: []corev1.Container{{
 						Name:    "app",
 						Image:   "busybox:1.36",
-						Command: []string{"sh", "-c", `yes "ERROR $(head -c 1000 /dev/zero | tr '\0' x)"`},
+						Command: []string{"sh", "-c", `line="ERROR $(head -c 1000 /dev/zero | tr '\0' x)"; while :; do yes "$line" | head -n 400; sleep 0.1; done`},
 					}},
 				},
 			},
@@ -1255,7 +1264,7 @@ func testLogErrorCountCheckVolumeBudget(t *testing.T, m *e2e.Minikube, e *e2e.Ex
 
 	budgetWarnings := 0
 	for _, message := range action.Messages() {
-		if strings.Contains(message.Message, "log volume budget of 10 MiB/s") {
+		if strings.Contains(message.Message, "log volume budget of "+e2eLogBudgetMiBPerSecond+" MiB/s") {
 			budgetWarnings++
 		}
 	}
