@@ -37,6 +37,7 @@ type fakeLogStreamer struct {
 	previous map[string][]logLine
 	failures map[string]error
 	calls    int
+	lastOpts *corev1.PodLogOptions
 }
 
 func newFakeLogStreamer() *fakeLogStreamer {
@@ -54,6 +55,7 @@ func (s *fakeLogStreamer) PodLogs(_ context.Context, _ string, podName string, o
 	s.mu.Lock()
 	defer s.mu.Unlock()
 	s.calls++
+	s.lastOpts = opts
 	key := podName + "/" + opts.Container
 	if err := s.failures[key]; err != nil {
 		return nil, err
@@ -65,6 +67,10 @@ func (s *fakeLogStreamer) PodLogs(_ context.Context, _ string, podName string, o
 	lines := s.logs[key]
 	if opts.Previous {
 		lines = s.previous[key]
+	}
+	// like the kubelet, start at the tail and apply sinceTime to it
+	if opts.TailLines != nil && int64(len(lines)) > *opts.TailLines {
+		lines = lines[int64(len(lines))-*opts.TailLines:]
 	}
 	var sb strings.Builder
 	for _, l := range lines {
@@ -422,7 +428,7 @@ func TestCountLogLines_TruncatesLongLinesAndSkipsUnparsable(t *testing.T) {
 	}, "\n")
 	cursor := &ContainerLogCursor{LastTime: ts}
 
-	err := countLogLines(strings.NewReader(input), cursor, regexp.MustCompile(DefaultLogErrorPattern), nil, time.Time{}, &sync.Mutex{})
+	err := countLogLines(strings.NewReader(input), cursor, regexp.MustCompile(DefaultLogErrorPattern), nil, time.Time{}, nil, &sync.Mutex{})
 
 	require.NoError(t, err)
 	assert.Equal(t, 2, cursor.Lines)
@@ -444,13 +450,13 @@ func TestCountLogLines_LeavesALineOfABrokenStreamForTheNextRead(t *testing.T) {
 
 	// the connection breaks in the middle of the second line, before the error marker
 	broken := io.MultiReader(strings.NewReader(first+second[:len(second)-10]), failingReader{err: io.ErrUnexpectedEOF})
-	err := countLogLines(broken, cursor, errorRegex, nil, time.Time{}, &sync.Mutex{})
+	err := countLogLines(broken, cursor, errorRegex, nil, time.Time{}, nil, &sync.Mutex{})
 	require.ErrorIs(t, err, io.ErrUnexpectedEOF)
 	assert.Equal(t, 1, cursor.Lines)
 	assert.Equal(t, 0, cursor.Errors)
 
 	// the next read (sinceTime truncated to the second) returns both lines completely
-	err = countLogLines(strings.NewReader(first+second), cursor, errorRegex, nil, time.Time{}, &sync.Mutex{})
+	err = countLogLines(strings.NewReader(first+second), cursor, errorRegex, nil, time.Time{}, nil, &sync.Mutex{})
 	require.NoError(t, err)
 	assert.Equal(t, 2, cursor.Lines)
 	assert.Equal(t, 1, cursor.Errors)
@@ -461,7 +467,7 @@ func TestCountLogLines_CountsUnterminatedLastLineAtTheEndOfTheStream(t *testing.
 	cursor := &ContainerLogCursor{LastTime: ts}
 	input := ts.Format(time.RFC3339Nano) + " INFO starting\n" + ts.Add(time.Millisecond).Format(time.RFC3339Nano) + " FATAL crashed without newline"
 
-	err := countLogLines(strings.NewReader(input), cursor, regexp.MustCompile(DefaultLogErrorPattern), nil, time.Time{}, &sync.Mutex{})
+	err := countLogLines(strings.NewReader(input), cursor, regexp.MustCompile(DefaultLogErrorPattern), nil, time.Time{}, nil, &sync.Mutex{})
 
 	require.NoError(t, err)
 	assert.Equal(t, 2, cursor.Lines)
@@ -475,7 +481,7 @@ func TestCountLogLines_IgnoresLinesAfterTheEndOfTheStep(t *testing.T) {
 		ts.Add(10*time.Second).Format(time.RFC3339Nano) + " ERROR at the end\n" +
 		ts.Add(11*time.Second).Format(time.RFC3339Nano) + " ERROR after the step\n"
 
-	err := countLogLines(strings.NewReader(input), cursor, regexp.MustCompile(DefaultLogErrorPattern), nil, ts.Add(10*time.Second), &sync.Mutex{})
+	err := countLogLines(strings.NewReader(input), cursor, regexp.MustCompile(DefaultLogErrorPattern), nil, ts.Add(10*time.Second), nil, &sync.Mutex{})
 
 	require.NoError(t, err)
 	assert.Equal(t, 2, cursor.Lines)
@@ -532,6 +538,113 @@ func TestLogErrorCountCheck_ReadsLargeBacklog(t *testing.T) {
 	assert.Equal(t, float64(lines), v, "all lines are read")
 }
 
+func TestLogErrorCountCheck_CutTailMakesTheCountsIncomplete(t *testing.T) {
+	streamer := newFakeLogStreamer()
+	pods := []*corev1.Pod{testPod("checkout-1", "app")}
+	action := newTestLogErrorCountCheck(streamer, &pods)
+	state := action.NewEmptyState()
+	_, err := action.Prepare(context.Background(), &state, prepareRequest(map[string]any{"duration": 60_000}))
+	require.NoError(t, err)
+	_, _ = action.Start(context.Background(), &state)
+	t.Cleanup(func() { _, _ = action.Stop(context.Background(), &state) })
+
+	// a flood logs more lines before the stream is opened than its tail delivers
+	for i := 1; i <= logStreamTailLines+100; i++ {
+		streamer.add("checkout-1", "app", state.Start.Add(time.Duration(i)*time.Nanosecond), "ERROR flood")
+	}
+
+	result, err := action.Status(context.Background(), &state)
+	require.NoError(t, err)
+	require.NotNil(t, streamer.lastOpts.TailLines)
+	assert.Equal(t, int64(logStreamTailLines), *streamer.lastOpts.TailLines)
+	v, _ := metricValue(result.Metrics, LogErrorCountMetricName, "checkout-1")
+	assert.Equal(t, float64(logStreamTailLines), v)
+	assert.True(t, state.Incomplete)
+	require.NotNil(t, result.Messages)
+	assert.Contains(t, (*result.Messages)[0].Message, "Some logs of pod checkout-1 container app may not have been counted")
+
+}
+
+func TestLogErrorCountCheck_LinesBeforeTheStepDontCutTheTail(t *testing.T) {
+	streamer := newFakeLogStreamer()
+	pods := []*corev1.Pod{testPod("checkout-1", "app")}
+	action := newTestLogErrorCountCheck(streamer, &pods)
+	state := action.NewEmptyState()
+	_, err := action.Prepare(context.Background(), &state, prepareRequest(map[string]any{"duration": 60_000}))
+	require.NoError(t, err)
+	_, _ = action.Start(context.Background(), &state)
+	t.Cleanup(func() { _, _ = action.Stop(context.Background(), &state) })
+
+	for i := 1; i <= logStreamTailLines+100; i++ {
+		streamer.add("checkout-1", "app", state.Start.Add(-2*time.Second+time.Duration(i)*time.Nanosecond), "ERROR before the step")
+	}
+	for i := 1; i <= 10; i++ {
+		streamer.add("checkout-1", "app", state.Start.Add(time.Duration(i)*time.Nanosecond), "ERROR during the step")
+	}
+
+	result, err := action.Status(context.Background(), &state)
+	require.NoError(t, err)
+	v, _ := metricValue(result.Metrics, LogErrorCountMetricName, "checkout-1")
+	assert.Equal(t, float64(10), v)
+	assert.False(t, state.Incomplete)
+	assert.Nil(t, result.Messages)
+}
+
+func TestCountLogLines_DetectsACutTail(t *testing.T) {
+	position := time.Date(2026, 12, 16, 10, 0, 0, 500_000_000, time.UTC)
+	line := func(offset time.Duration) string {
+		return position.Add(offset).Format(time.RFC3339Nano) + " ERROR\n"
+	}
+	errorRegex := regexp.MustCompile(DefaultLogErrorPattern)
+	tests := []struct {
+		name     string
+		input    string
+		wantCuts int
+	}{
+		{name: "full tail after the position", input: line(1) + line(2) + line(3), wantCuts: 1},
+		{name: "full tail reaching back to the position", input: line(-1) + line(1) + line(2)},
+		{name: "tail not full", input: line(1) + line(2)},
+		{name: "full tail with lines logged while the stream was opened", input: line(1) + line(time.Millisecond) + line(time.Millisecond+1), wantCuts: 1},
+		{name: "lines logged after the stream was opened", input: line(1) + line(time.Minute) + line(time.Minute+1)},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			cut := 0
+			tail := &logTail{lines: 3, end: position.Add(10 * time.Millisecond), cut: func() { cut++ }}
+			cursor := &ContainerLogCursor{LastTime: position}
+			require.NoError(t, countLogLines(strings.NewReader(tt.input), cursor, errorRegex, nil, time.Time{}, tail, &sync.Mutex{}))
+			assert.Equal(t, tt.wantCuts, cut)
+		})
+	}
+}
+
+func TestCountLogLines_TailEndsWhenTheFirstLineArrives(t *testing.T) {
+	requested := time.Now().Add(-time.Minute)
+	tests := []struct {
+		name     string
+		logged   time.Duration
+		wantCuts int
+	}{
+		// the kubelet took the tail a few seconds after the request: the lines still belong to the tail
+		{name: "slow kubelet", logged: 5 * time.Second, wantCuts: 1},
+		// the tail was empty and the container started to flood later: the lines are followed, not the tail
+		{name: "flood after an empty tail", logged: 30 * time.Second},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			var input strings.Builder
+			for i := 1; i <= 3; i++ {
+				input.WriteString(requested.Add(tt.logged+time.Duration(i)).Format(time.RFC3339Nano) + " ERROR\n")
+			}
+			cut := 0
+			tail := &logTail{lines: 3, requested: requested, cut: func() { cut++ }}
+			cursor := &ContainerLogCursor{LastTime: requested}
+			require.NoError(t, countLogLines(strings.NewReader(input.String()), cursor, regexp.MustCompile(DefaultLogErrorPattern), nil, time.Time{}, tail, &sync.Mutex{}))
+			assert.Equal(t, tt.wantCuts, cut)
+		})
+	}
+}
+
 func TestCountLogLines_CountsOutOfOrderLinesWithinARead(t *testing.T) {
 	ts := time.Date(2026, 10, 15, 8, 0, 0, 0, time.UTC)
 	input := strings.Join([]string{
@@ -542,13 +655,13 @@ func TestCountLogLines_CountsOutOfOrderLinesWithinARead(t *testing.T) {
 	cursor := &ContainerLogCursor{LastTime: ts}
 	errorRegex := regexp.MustCompile(DefaultLogErrorPattern)
 
-	require.NoError(t, countLogLines(strings.NewReader(input), cursor, errorRegex, nil, time.Time{}, &sync.Mutex{}))
+	require.NoError(t, countLogLines(strings.NewReader(input), cursor, errorRegex, nil, time.Time{}, nil, &sync.Mutex{}))
 	assert.Equal(t, 2, cursor.Lines)
 	assert.Equal(t, 1, cursor.Errors)
 	assert.Equal(t, ts.Add(5*time.Millisecond), cursor.LastTime)
 
 	// reading the same second again does not count anything twice
-	require.NoError(t, countLogLines(strings.NewReader(input), cursor, errorRegex, nil, time.Time{}, &sync.Mutex{}))
+	require.NoError(t, countLogLines(strings.NewReader(input), cursor, errorRegex, nil, time.Time{}, nil, &sync.Mutex{}))
 	assert.Equal(t, 2, cursor.Lines)
 	assert.Equal(t, 1, cursor.Errors)
 }
