@@ -253,7 +253,7 @@ func statusInternal(ctx context.Context, state *CrashLoopState) error {
 		// longer than containerStoppedRunning waits, while the runtime fails every exec into it.
 		signalledAt := lastSignalled[cs.ContainerID]
 		if !signalledAt.IsZero() && time.Since(signalledAt) < gracePeriod {
-			log.Info().Err(err).Msgf("Container %s in pod %s was signalled at %s and is likely shutting down. Skipping.", cs.Name, state.Pod, signalledAt.UTC().Format(time.RFC3339))
+			log.Warn().Err(err).Msgf("Container %s in pod %s was signalled at %s and is likely shutting down. Skipping.", cs.Name, state.Pod, signalledAt.UTC().Format(time.RFC3339))
 			state.SignalledContainers[cs.ContainerID] = signalledAt
 			continue
 		}
