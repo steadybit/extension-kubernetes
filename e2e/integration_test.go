@@ -189,10 +189,9 @@ func clusterWideExtension() *e2e.HelmExtensionFactory {
 	}
 }
 
-// e2eLogBudgetMiBPerSecond is well below what the log flood of testLogErrorCountCheckVolumeBudget produces on any
-// container runtime: containerd delivers only about 12-14 MiB/s, barely above the default budget of 10 MiB/s. It still
-// lets the flood run for a few seconds before the budget is exceeded, so some errors are counted first.
-const e2eLogBudgetMiBPerSecond = "5"
+// e2eLogBudgetMiBPerSecond is well below the log flood of testLogErrorCountCheckVolumeBudget (about 4 MB/s), but lets it
+// run for a few seconds before the budget is exceeded, so some errors are counted first.
+const e2eLogBudgetMiBPerSecond = "1"
 
 func TestWithMinikube(t *testing.T) {
 	e2e.WithDefaultMinikube(t, clusterWideExtension(), testCases)
@@ -1217,7 +1216,9 @@ func testLogErrorCountCheckVolumeBudget(t *testing.T, m *e2e.Minikube, e *e2e.Ex
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Minute)
 	defer cancel()
 
-	// a pod flooding its log with 1 KiB lines, far above the budget of the e2e extension
+	// A pod flooding its log with 1 KiB lines at about 4 MB/s. An unthrottled flood writes hundreds of MB/s with
+	// containerd, so the current log file grows to gigabytes before the kubelet rotates it; the kubelet scans the file
+	// from its start to the sinceTime of a stream and never reaches it, so the stream delivers nothing.
 	floodName := "log-error-flood"
 	one := int32(1)
 	flood, _, err := m.CreateDeployment(&appsv1.Deployment{
@@ -1232,7 +1233,7 @@ func testLogErrorCountCheckVolumeBudget(t *testing.T, m *e2e.Minikube, e *e2e.Ex
 					Containers: []corev1.Container{{
 						Name:    "app",
 						Image:   "busybox:1.36",
-						Command: []string{"sh", "-c", `yes "ERROR $(head -c 1000 /dev/zero | tr '\0' x)"`},
+						Command: []string{"sh", "-c", `line="ERROR $(head -c 1000 /dev/zero | tr '\0' x)"; while :; do yes "$line" | head -n 400; sleep 0.1; done`},
 					}},
 				},
 			},
