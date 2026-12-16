@@ -15,7 +15,6 @@ import (
 	"sort"
 	"strconv"
 	"strings"
-	"sync"
 	"time"
 	"unsafe"
 
@@ -59,6 +58,16 @@ const (
 	logFlushLines = 512
 	// Log streams are closed at the latest this long after the step should have ended, in case stop is never called.
 	logStreamGracePeriod = 30 * time.Second
+	// Log streams start at most this many lines before they are opened. The kubelet serves sinceTime by scanning the
+	// current log file from its start, which never reaches sinceTime when a container logs hundreds of MB/s; with
+	// tailLines it seeks to the tail first. With lines of 100 bytes, the tail covers the default log rotation size
+	// of 10 MiB, so for most containers it reaches back to the start of the current log file anyway.
+	logStreamTailLines = 100_000
+	// The kubelet takes the tail of a stream at most this long after it was requested.
+	logTailMaxDelay = 10 * time.Second
+	// Lines logged up to this long after the end of the tail count as part of it, as the clock of the container's
+	// node may differ from the extension's.
+	logTailSlack = 500 * time.Millisecond
 )
 
 type LogErrorCountCheckMode string
@@ -409,27 +418,29 @@ func (f LogErrorCountCheckAction) Stop(_ context.Context, state *LogErrorCountCh
 	return nil, nil
 }
 
-// countLogLines consumes a log stream produced with `timestamps=true`. Each line starts with an RFC3339Nano
+// countLines consumes a log stream produced with `timestamps=true`. Each line starts with an RFC3339Nano
 // timestamp followed by a space. Lines that were already counted in a previous call are skipped.
 //
 // Lines are compared against the position of the previous call only (not against the previous line), so
 // slightly out-of-order timestamps within a read (e.g. interleaved stdout/stderr) are still counted.
 //
-// Counts and position are accumulated locally and flushed to the cursor (holding mu) in batches: every
+// Counts and position are accumulated locally and flushed to the cursor (holding w.mu) in batches: every
 // logFlushLines lines, whenever the stream has no more data buffered (i.e. before blocking on a followed stream)
 // and at the end. Counts and position are always flushed together, so a snapshot of the cursor is consistent.
-func countLogLines(stream io.Reader, cursor *ContainerLogCursor, errorMatcher lineMatcher, ignoreRegex *regexp.Regexp, until time.Time, mu sync.Locker) error {
+//
+// If tail is set, the stream was opened with tail.lines; tail.cut is called if the tail may have cut off lines.
+func (w *logWatcher) countLines(stream io.Reader, cursor *ContainerLogCursor, tail *logTail) error {
 	reader := bufio.NewReaderSize(stream, 64*1024)
-	mu.Lock()
+	w.mu.Lock()
 	startTime, startSeen := cursor.LastTime, cursor.SeenAtLast
-	mu.Unlock()
+	w.mu.Unlock()
 	maxTime, atMax, seenAtStart := startTime, 0, 0
 	pendingLines, pendingErrors := 0, 0
 	lineBuffer := make([]byte, 0, 1024)
 
 	flush := func() {
-		mu.Lock()
-		defer mu.Unlock()
+		w.mu.Lock()
+		defer w.mu.Unlock()
 		cursor.Lines += pendingLines
 		cursor.Errors += pendingErrors
 		if maxTime.Equal(startTime) {
@@ -448,16 +459,20 @@ func countLogLines(stream io.Reader, cursor *ContainerLogCursor, errorMatcher li
 		// A final line without line terminator is counted at the regular end of the stream (e.g. the last message
 		// of a crashed container). If the stream broke off, it is left for the next read, which returns it completely.
 		if len(line) > 0 && (terminated || errors.Is(err, io.EOF)) {
-			if ts, message, ok := splitTimestamp(line); ok && !ts.Before(startTime) {
+			ts, message, ok := splitTimestamp(line)
+			if ok && tail != nil && tail.settled(ts, startTime) {
+				tail = nil
+			}
+			if ok && !ts.Before(startTime) {
 				alreadyCounted := false
 				if ts.Equal(startTime) {
 					seenAtStart++
 					alreadyCounted = seenAtStart <= startSeen
 				}
 				// lines logged after the end of the step are not counted
-				if !alreadyCounted && (until.IsZero() || !ts.After(until)) {
+				if !alreadyCounted && (w.end.IsZero() || !ts.After(w.end)) {
 					pendingLines++
-					if errorMatcher.Match(message) && (ignoreRegex == nil || !ignoreRegex.Match(message)) {
+					if w.errorMatcher.Match(message) && (w.ignoreRegex == nil || !w.ignoreRegex.Match(message)) {
 						pendingErrors++
 					}
 				}
@@ -478,6 +493,40 @@ func countLogLines(stream io.Reader, cursor *ContainerLogCursor, errorMatcher li
 			flush()
 		}
 	}
+}
+
+// logTail describes a log stream opened with tailLines.
+type logTail struct {
+	lines     int
+	requested time.Time
+	// end is set when the first line arrives: the kubelet takes the tail before it sends the first line, so the
+	// lines logged before then belong to the tail. If the tail was empty, the first line arrives whenever the
+	// container logs next, so end is capped at logTailMaxDelay after the request.
+	end     time.Time
+	backlog int
+	cut     func()
+}
+
+// settled checks the next line of the stream for a cut tail and returns whether the tail is settled.
+func (t *logTail) settled(ts, position time.Time) bool {
+	if t.end.IsZero() {
+		t.end = time.Now()
+		if latest := t.requested.Add(logTailMaxDelay); t.end.After(latest) {
+			t.end = latest
+		}
+		t.end = t.end.Add(logTailSlack)
+	}
+	if (t.backlog == 0 && !ts.After(position)) || !ts.Before(t.end) {
+		return true
+	}
+	t.backlog++
+	if t.backlog >= t.lines {
+		// the tail delivered as many lines as it may, all logged after the position: there may be more before them
+		// that were cut off
+		t.cut()
+		return true
+	}
+	return false
 }
 
 // readLine appends the next line (without the line terminator, truncated to logMaxLineLength) to buf and returns

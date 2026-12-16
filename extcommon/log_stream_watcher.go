@@ -389,7 +389,7 @@ func (w *logWatcher) follow(key string, cursor *ContainerLogCursor, currentResta
 	w.mu.Unlock()
 	if previousInstanceMissed {
 		// The container restarted while it wasn't followed: count what the crashed instance logged before it died.
-		if err := w.read(cursor, true); err != nil {
+		if err := w.read(key, cursor, true); err != nil {
 			log.Debug().Err(err).Msgf("Failed to read previous logs of %s/%s container %s", w.namespace, cursor.Pod, cursor.Container)
 		}
 		w.mu.Lock()
@@ -397,7 +397,7 @@ func (w *logWatcher) follow(key string, cursor *ContainerLogCursor, currentResta
 		w.mu.Unlock()
 	}
 
-	err := w.read(cursor, false)
+	err := w.read(key, cursor, false)
 	w.mu.Lock()
 	defer w.mu.Unlock()
 	if err == nil || w.streamsCtx.Err() != nil {
@@ -416,27 +416,36 @@ func (w *logWatcher) follow(key string, cursor *ContainerLogCursor, currentResta
 	w.setWarning(key, fmt.Sprintf("Failed to read logs of pod %s container %s: %s", cursor.Pod, cursor.Container, err.Error()))
 }
 
-func (w *logWatcher) read(cursor *ContainerLogCursor, previous bool) error {
+func (w *logWatcher) read(key string, cursor *ContainerLogCursor, previous bool) error {
 	w.mu.Lock()
 	sinceTime := metav1.NewTime(cursor.LastTime)
 	w.mu.Unlock()
+	tail := &logTail{lines: logStreamTailLines, requested: time.Now(), cut: func() { w.tailCut(key, cursor) }}
 	stream, err := w.streamer.PodLogs(w.streamsCtx, w.namespace, cursor.Pod, &corev1.PodLogOptions{
 		Container:  cursor.Container,
 		Previous:   previous,
 		Follow:     !previous,
 		Timestamps: true,
 		SinceTime:  &sinceTime,
+		TailLines:  new(int64(logStreamTailLines)),
 	})
 	if err != nil {
 		return err
 	}
 	defer func() { _ = stream.Close() }()
-	err = countLogLines(&countingReader{reader: stream, count: &w.bytesRead}, cursor, w.errorMatcher, w.ignoreRegex, w.end, &w.mu)
+	err = w.countLines(&countingReader{reader: stream, count: &w.bytesRead}, cursor, tail)
 	if w.streamsCtx.Err() != nil {
 		// closed on purpose
 		return nil
 	}
 	return err
+}
+
+func (w *logWatcher) tailCut(key string, cursor *ContainerLogCursor) {
+	w.mu.Lock()
+	defer w.mu.Unlock()
+	w.incomplete = true
+	w.setWarning(key+logTailCutWarningSuffix, fmt.Sprintf("Some logs of pod %s container %s may not have been counted: more than %d lines were logged before they could be read.", cursor.Pod, cursor.Container, logStreamTailLines))
 }
 
 func (w *logWatcher) isBudgetExceeded() bool {
@@ -512,6 +521,8 @@ const (
 	logVolumeWindowSeconds    = 10
 	logVolumeBudgetWarningKey = "log-volume-budget"
 	workloadMissingWarningKey = "workload-missing"
+	// appended to the container key, so opening the next stream of the container doesn't clear the warning
+	logTailCutWarningSuffix = "/tail-cut"
 )
 
 type countingReader struct {
