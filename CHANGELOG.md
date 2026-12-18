@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- feat: Kubernetes target types have a short label without the "Kubernetes" prefix ("Deployments", "Pods", "DaemonSets"), shown where the category already names Kubernetes, e.g. in the Explorer
+
 ## v2.7.7
 
 - fix: kubectl v1.37.4 with golang.org/x/net v0.62.0 and golang.org/x/text v0.43.0 (CVE-2026-78661, CVE-2026-78669, CVE-2026-56851)
