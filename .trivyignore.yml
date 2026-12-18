@@ -1,1 +1,11 @@
-vulnerabilities: []
+vulnerabilities:
+  - id: CVE-2026-97044
+    paths:
+      - usr/bin/kubectl
+    statement: "waiting for kubectl release with golang.org/x/net >= 0.64.0"
+    expired_at: 2027-02-01
+  - id: CVE-2026-97047
+    paths:
+      - usr/bin/kubectl
+    statement: "waiting for kubectl release with golang.org/x/net >= 0.64.0"
+    expired_at: 2027-02-01
