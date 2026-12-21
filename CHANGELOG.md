@@ -1,5 +1,17 @@
 # Changelog
 
+## v2.7.8
+
+### Dependency updates
+
+- github.com/steadybit/action-kit/go/action_kit_test v1.4.17 → v1.4.19
+- github.com/steadybit/discovery-kit/go/discovery_kit_api v1.8.0 → v1.9.0
+- golang.org/x/net v0.63.0 → v0.64.0
+- k8s.io/api v0.37.3 → v0.37.4
+- k8s.io/apimachinery v0.37.3 → v0.37.4
+- k8s.io/client-go v0.37.3 → v0.37.4
+- k8s.io/streaming v0.37.3 → v0.37.4
+
 ## v2.7.7
 
 - fix: kubectl v1.37.4 with golang.org/x/net v0.62.0 and golang.org/x/text v0.43.0 (CVE-2026-78661, CVE-2026-78669, CVE-2026-56851)
