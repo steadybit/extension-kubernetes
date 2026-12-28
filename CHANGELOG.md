@@ -1,5 +1,36 @@
 # Changelog
 
+## v2.7.9
+
+### Dependency updates
+
+- Go 1.26.0 → 1.27.0
+- github.com/cenkalti/backoff/v5 v5.0.3 (removed)
+- github.com/emicklei/go-restful/v3 v3.13.0 (removed)
+- github.com/fxamacker/cbor/v2 v2.9.2 → v2.9.4
+- github.com/go-openapi/jsonpointer v1.0.1 → v1.0.2
+- github.com/go-openapi/jsonreference v1.0.1 → v1.0.2
+- github.com/go-openapi/swag/* v0.29.2 (removed) (8 modules)
+- github.com/json-iterator/go v1.1.12 (removed)
+- github.com/klauspost/compress v1.20.5 → v1.21.0
+- github.com/modern-go/concurrent v0.0.0-20180306012644-bacd9c7ef1dd (removed)
+- github.com/modern-go/reflect2 v1.0.3-0.20250322232337-35a7c28c31ee (removed)
+- github.com/steadybit/extension-kit v1.13.4 → v1.13.6
+- go.opentelemetry.io/contrib/instrumentation/net/http/otelhttp v0.72.0 → v0.73.0
+- go.opentelemetry.io/otel/exporters/otlp/otlptrace/otlptracegrpc v1.47.0 → v1.48.0
+- go.opentelemetry.io/proto/otlp v1.11.1 → v1.12.0
+- golang.org/x/oauth2 v0.36.0 → v0.37.0
+- golang.org/x/sys v0.50.0 → v0.51.0
+- golang.org/x/time v0.15.0 → v0.16.0
+- google.golang.org/genproto/* v0.0.0-20261202194610-22e8acf14972 → v0.0.0-20261208174415-ec42e8b014cb (2 modules)
+- k8s.io/api v0.37.4 → v0.38.0
+- k8s.io/apimachinery v0.37.4 → v0.38.0
+- k8s.io/client-go v0.37.4 → v0.38.0
+- k8s.io/kube-openapi v0.0.0-20260721132016-d427ff9ee9ad → v0.0.0-20261014044854-ca3452a79603
+- k8s.io/streaming v0.37.4 → v0.38.0
+- sigs.k8s.io/structured-merge-diff/v6 v6.4.2 (removed)
+- sigs.k8s.io/structured-merge-diff/v7 v7.0.1 (added)
+
 ## v2.7.8
 
 ### Dependency updates
