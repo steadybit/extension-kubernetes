@@ -121,8 +121,8 @@ github.com/spf13/pflag v1.0.10/go.mod h1:McXfInJRrz4CZXVZOBLb0bTZqETkiAhM9Iw0y3A
 github.com/spkg/bom v0.0.0-20160624110644-59b7046e48ad/go.mod h1:qLr4V1qq6nMqFKkMo8ZTx3f+BZEkzsRUY10Xsm2mwU0=
 github.com/steadybit/action-kit/go/action_kit_api/v2 v2.11.2 h1:EZkx8XvjFy/BwFdR4AlWMw3WUTyULOKbiTQLUQ8qDIU=
 github.com/steadybit/action-kit/go/action_kit_api/v2 v2.11.2/go.mod h1:jPoUB2nQIaiYWt90VbxhNw4d/mNSiu7xLCoJyfz9DFg=
-github.com/steadybit/action-kit/go/action_kit_sdk v1.5.0 h1:CwUftxPYmq/Ys72Sk+BVGLUBZsjT+00QTWrXflPXl8Q=
-github.com/steadybit/action-kit/go/action_kit_sdk v1.5.0/go.mod h1:Ojkb45c8DrdPu1fNif7uOiTLsEIsWlvx9KoTOn00B2k=
+github.com/steadybit/action-kit/go/action_kit_sdk v1.5.1 h1:96sV/yKCIcx81Qq0XpzDNH1B07xPLAbyH+YLx5kjF8s=
+github.com/steadybit/action-kit/go/action_kit_sdk v1.5.1/go.mod h1:Ojkb45c8DrdPu1fNif7uOiTLsEIsWlvx9KoTOn00B2k=
 github.com/steadybit/action-kit/go/action_kit_test v1.4.19 h1:5WmQrQ0ffPrkGOMV8sWnxLumrNCve91v/v2dc6Y1hrc=
 github.com/steadybit/action-kit/go/action_kit_test v1.4.19/go.mod h1:yjxh3MfzozjpCGkFsOhkAXnkKsjsPncyZSY4W/VTCZE=
 github.com/steadybit/advice-kit/go/advice_kit_api v1.2.5 h1:LPtnmR683w2xwsFGFtkgRQw1zbJuH53Jnp2OXOB/O/8=
