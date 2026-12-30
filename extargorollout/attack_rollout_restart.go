@@ -12,6 +12,7 @@ import (
 	"github.com/rs/zerolog/log"
 	"github.com/steadybit/action-kit/go/action_kit_api/v2"
 	"github.com/steadybit/action-kit/go/action_kit_sdk"
+	"github.com/steadybit/action-kit/go/action_kit_sdk/execlog"
 	extension_kit "github.com/steadybit/extension-kit"
 	"github.com/steadybit/extension-kit/extbuild"
 	"github.com/steadybit/extension-kit/extutil"
@@ -90,7 +91,7 @@ func (a *ArgoRolloutRestartAction) Prepare(_ context.Context, state *ArgoRollout
 }
 
 func (a *ArgoRolloutRestartAction) Start(ctx context.Context, state *ArgoRolloutRestartState) (*action_kit_api.StartResult, error) {
-	log.Info().Msgf("Restarting Argo Rollout %s/%s", state.Namespace, state.ArgoRollout)
+	execlog.Info(ctx, "Restarting Argo rollout \"%s/%s\"", state.Namespace, state.ArgoRollout)
 
 	// Patch spec.restartAt with current time
 	restartAt := time.Now().UTC().Format(time.RFC3339)

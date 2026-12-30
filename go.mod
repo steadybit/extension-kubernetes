@@ -13,7 +13,7 @@ require (
 	github.com/kelseyhightower/envconfig v1.4.0
 	github.com/rs/zerolog v1.35.1
 	github.com/steadybit/action-kit/go/action_kit_api/v2 v2.11.2
-	github.com/steadybit/action-kit/go/action_kit_sdk v1.4.4
+	github.com/steadybit/action-kit/go/action_kit_sdk v1.5.0
 	github.com/steadybit/action-kit/go/action_kit_test v1.4.19
 	github.com/steadybit/advice-kit/go/advice_kit_api v1.2.5
 	github.com/steadybit/advice-kit/go/advice_kit_sdk v1.1.3
@@ -22,7 +22,7 @@ require (
 	github.com/steadybit/discovery-kit/go/discovery_kit_commons v0.3.2
 	github.com/steadybit/discovery-kit/go/discovery_kit_sdk v1.6.1
 	github.com/steadybit/discovery-kit/go/discovery_kit_test v1.3.0
-	github.com/steadybit/extension-kit v1.13.6
+	github.com/steadybit/extension-kit v1.13.7
 	github.com/stretchr/testify v1.12.1
 	github.com/zegl/kube-score v1.20.1-0.20260520132026-06dedc9ccce5
 	k8s.io/api v0.38.0

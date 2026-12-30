@@ -755,7 +755,7 @@ func testScaleDeployment(t *testing.T, m *e2e.Minikube, e *e2e.Extension) {
 		Duration:     10000,
 		ReplicaCount: 3,
 	}
-	_, err = e.RunAction(extdeployment.ScaleDeploymentActionId, &action_kit_api.Target{
+	action, err := e.RunAction(extdeployment.ScaleDeploymentActionId, &action_kit_api.Target{
 		Name: nodeTarget.Id,
 		Attributes: map[string][]string{
 			"k8s.namespace":  {"default"},
@@ -789,6 +789,17 @@ func testScaleDeployment(t *testing.T, m *e2e.Minikube, e *e2e.Extension) {
 	})
 	require.NoError(t, err)
 	log.Info().Msgf("pod replica count is back to 2")
+
+	// the run log says how the change ended and how it was rolled back. The test client keeps only the Messages of
+	// Status and Stop, so the line Start sends with the command can't be checked here.
+	require.NoError(t, action.Wait())
+	var messages []string
+	for _, message := range action.Messages() {
+		messages = append(messages, message.Message)
+	}
+	assert.Contains(t, messages, `Scale deployment "default/nginx-test-scale" completed successfully`)
+	assert.Contains(t, messages, `Rolling back scale deployment "default/nginx-test-scale" with command 'kubectl scale --replicas=2 --namespace=default deployment/nginx-test-scale'`)
+	assert.Contains(t, messages, `Scale deployment "default/nginx-test-scale" successfully stopped.`)
 }
 
 func testCauseCrashLoop(t *testing.T, m *e2e.Minikube, e *e2e.Extension) {

@@ -121,8 +121,8 @@ github.com/spf13/pflag v1.0.10/go.mod h1:McXfInJRrz4CZXVZOBLb0bTZqETkiAhM9Iw0y3A
 github.com/spkg/bom v0.0.0-20160624110644-59b7046e48ad/go.mod h1:qLr4V1qq6nMqFKkMo8ZTx3f+BZEkzsRUY10Xsm2mwU0=
 github.com/steadybit/action-kit/go/action_kit_api/v2 v2.11.2 h1:EZkx8XvjFy/BwFdR4AlWMw3WUTyULOKbiTQLUQ8qDIU=
 github.com/steadybit/action-kit/go/action_kit_api/v2 v2.11.2/go.mod h1:jPoUB2nQIaiYWt90VbxhNw4d/mNSiu7xLCoJyfz9DFg=
-github.com/steadybit/action-kit/go/action_kit_sdk v1.4.4 h1:AuU5zY4qxl7n3sqmizGl94amHOLXYBn1XFzQ1Jr9b+M=
-github.com/steadybit/action-kit/go/action_kit_sdk v1.4.4/go.mod h1:Ks6cpl8DfiHg298RrI4BySEWVS1gKo/zibBX8zcNCVc=
+github.com/steadybit/action-kit/go/action_kit_sdk v1.5.0 h1:CwUftxPYmq/Ys72Sk+BVGLUBZsjT+00QTWrXflPXl8Q=
+github.com/steadybit/action-kit/go/action_kit_sdk v1.5.0/go.mod h1:Ojkb45c8DrdPu1fNif7uOiTLsEIsWlvx9KoTOn00B2k=
 github.com/steadybit/action-kit/go/action_kit_test v1.4.19 h1:5WmQrQ0ffPrkGOMV8sWnxLumrNCve91v/v2dc6Y1hrc=
 github.com/steadybit/action-kit/go/action_kit_test v1.4.19/go.mod h1:yjxh3MfzozjpCGkFsOhkAXnkKsjsPncyZSY4W/VTCZE=
 github.com/steadybit/advice-kit/go/advice_kit_api v1.2.5 h1:LPtnmR683w2xwsFGFtkgRQw1zbJuH53Jnp2OXOB/O/8=
@@ -139,8 +139,8 @@ github.com/steadybit/discovery-kit/go/discovery_kit_sdk v1.6.1 h1:VeJgAWmno69lBU
 github.com/steadybit/discovery-kit/go/discovery_kit_sdk v1.6.1/go.mod h1:AxFMuTwSVW72qo78nPzDB62BUu7+ffw/uFzgYUSqgis=
 github.com/steadybit/discovery-kit/go/discovery_kit_test v1.3.0 h1:AExq0oXhC9k90gv1ElsdJBrMb6m38xlYYtoMoyyciPE=
 github.com/steadybit/discovery-kit/go/discovery_kit_test v1.3.0/go.mod h1:TEH0reA0pxnIW9fT0d5ft9dfZjVYCiC/ToGecq10u2k=
-github.com/steadybit/extension-kit v1.13.6 h1:WUdX4kdfTuMcRwr69u2xcvrGWA8F+konIKiH1iNR9+U=
-github.com/steadybit/extension-kit v1.13.6/go.mod h1:5pDTlrx2Og4QItVAJzjF/KawPkH831/owq0S0kgYfqA=
+github.com/steadybit/extension-kit v1.13.7 h1:h8NgkJ1ws/gpkIALS5oCkZq6Q/aRhpgsLnv2hryfGV0=
+github.com/steadybit/extension-kit v1.13.7/go.mod h1:5pDTlrx2Og4QItVAJzjF/KawPkH831/owq0S0kgYfqA=
 github.com/stretchr/objx v0.1.0/go.mod h1:HFkY916IF+rwdDfMAkV7OtwuqBVzrE8GR6GFx+wExME=
 github.com/stretchr/objx v0.5.3 h1:jmXUvGomnU1o3W/V5h2VEradbpJDwGrzugQQvL0POH4=
 github.com/stretchr/objx v0.5.3/go.mod h1:rDQraq+vQZU7Fde9LOZLr8Tax6zZvy4kuNKF+QYS+U0=

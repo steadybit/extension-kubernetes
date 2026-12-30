@@ -8,7 +8,9 @@ import (
 	"testing"
 	"time"
 
+	"github.com/google/uuid"
 	"github.com/steadybit/action-kit/go/action_kit_api/v2"
+	"github.com/steadybit/action-kit/go/action_kit_sdk/execlog"
 	"github.com/steadybit/extension-kubernetes/v2/client"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -94,12 +96,16 @@ func TestArgoRolloutRestartAction_Start(t *testing.T) {
 		ArgoRollout: "shop",
 	}
 
-	result, err := action.Start(context.Background(), &state)
+	ctx := execlog.WithCollector(context.Background(), uuid.New(), "test.argo-restart")
+	result, err := action.Start(ctx, &state)
 
 	require.NoError(t, err)
 	require.NotNil(t, result.Messages)
 	require.Len(t, *result.Messages, 1)
 	assert.Contains(t, (*result.Messages)[0].Message, "Restart triggered for Argo rollout default/shop")
+	logged := execlog.Collected(ctx)
+	require.Len(t, logged, 1)
+	assert.Equal(t, `Restarting Argo rollout "default/shop"`, logged[0].Message, "the run log says what is about to change")
 
 	updatedRollout, err := dynamicClient.Resource(client.ArgoRolloutGVR).Namespace("default").Get(
 		context.Background(), "shop", metav1.GetOptions{},
