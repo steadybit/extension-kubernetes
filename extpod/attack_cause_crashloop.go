@@ -17,6 +17,7 @@ import (
 	"github.com/rs/zerolog/log"
 	"github.com/steadybit/action-kit/go/action_kit_api/v2"
 	"github.com/steadybit/action-kit/go/action_kit_sdk"
+	"github.com/steadybit/action-kit/go/action_kit_sdk/execlog"
 	extension_kit "github.com/steadybit/extension-kit"
 	"github.com/steadybit/extension-kit/extbuild"
 	"github.com/steadybit/extension-kit/extconversion"
@@ -242,6 +243,10 @@ func statusInternal(ctx context.Context, state *CrashLoopState) error {
 		// The signal is sent again on every status call, as PID 1 drops it until it has installed a handler.
 		err := killContainer(ctx, state.Namespace, state.Pod, cs.Name, signal)
 		if err == nil {
+			// Logged once per container: a restarted container has a new id.
+			if lastSignalled[cs.ContainerID].IsZero() {
+				execlog.Info(ctx, "Sent signal %s to container \"%s\" in pod \"%s/%s\" (restart count %d)", signal, cs.Name, state.Namespace, state.Pod, cs.RestartCount)
+			}
 			state.SignalledContainers[cs.ContainerID] = time.Now()
 			continue
 		}

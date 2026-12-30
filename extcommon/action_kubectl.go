@@ -16,6 +16,7 @@ import (
 	"github.com/rs/zerolog/log"
 	"github.com/steadybit/action-kit/go/action_kit_api/v2"
 	"github.com/steadybit/action-kit/go/action_kit_sdk"
+	"github.com/steadybit/action-kit/go/action_kit_sdk/execlog"
 	extension_kit "github.com/steadybit/extension-kit"
 	"github.com/steadybit/extension-kit/extcmd"
 	"github.com/steadybit/extension-kit/extutil"
@@ -74,10 +75,8 @@ func (a KubectlAction) Prepare(ctx context.Context, state *KubectlActionState, r
 	return nil, nil
 }
 
-func (a KubectlAction) Start(_ context.Context, state *KubectlActionState) (*action_kit_api.StartResult, error) {
-	log.Info().
-		Str(state.Opts.LogTargetType, state.Opts.LogTargetName).
-		Msgf("%s with command '%s'", upperFirst(state.Opts.LogActionName), strings.Join(state.Opts.Command, " "))
+func (a KubectlAction) Start(ctx context.Context, state *KubectlActionState) (*action_kit_api.StartResult, error) {
+	execlog.Info(ctx, "%s \"%s\" with command '%s'", upperFirst(state.Opts.LogActionName), state.Opts.LogTargetName, strings.Join(state.Opts.Command, " "))
 	cmd := exec.Command(state.Opts.Command[0], state.Opts.Command[1:]...)
 
 	cmdState := extcmd.NewCmdState(cmd)
@@ -100,7 +99,7 @@ func (a KubectlAction) Start(_ context.Context, state *KubectlActionState) (*act
 	return nil, nil
 }
 
-func (a KubectlAction) Status(_ context.Context, state *KubectlActionState) (*action_kit_api.StatusResult, error) {
+func (a KubectlAction) Status(ctx context.Context, state *KubectlActionState) (*action_kit_api.StatusResult, error) {
 	var result action_kit_api.StatusResult
 
 	if !state.CommandCompleted {
@@ -114,27 +113,15 @@ func (a KubectlAction) Status(_ context.Context, state *KubectlActionState) (*ac
 			return nil, extension_kit.ToError("Failed to find command state", err)
 		}
 
-		messages := make([]action_kit_api.Message, 0)
 		// check if command is still running
 		exitCode := cmdState.Cmd.ProcessState.ExitCode()
 		stdOut := cmdState.GetLines(false)
 		stdOutToLog(stdOut, state.Opts)
 		if exitCode == -1 {
-			log.Debug().
-				Str(state.Opts.LogTargetType, state.Opts.LogTargetName).
-				Msgf("%s still running", upperFirst(state.Opts.LogActionName))
-			messages = append(messages, action_kit_api.Message{
-				Level:   extutil.Ptr(action_kit_api.Debug),
-				Message: fmt.Sprintf("%s \"%s\" still running", upperFirst(state.Opts.LogActionName), state.Opts.LogTargetName),
-			})
+			// The agent doesn't show debug Messages, so this stays in the extension's log.
+			execlog.Debug(ctx, "%s \"%s\" still running", upperFirst(state.Opts.LogActionName), state.Opts.LogTargetName)
 		} else if exitCode == 0 {
-			log.Info().
-				Str(state.Opts.LogTargetType, state.Opts.LogTargetName).
-				Msgf("%s completed successfully", state.Opts.LogActionName)
-			messages = append(messages, action_kit_api.Message{
-				Level:   extutil.Ptr(action_kit_api.Info),
-				Message: fmt.Sprintf("%s \"%s\" completed successfully", upperFirst(state.Opts.LogActionName), state.Opts.LogTargetName),
-			})
+			execlog.Info(ctx, "%s \"%s\" completed successfully", upperFirst(state.Opts.LogActionName), state.Opts.LogTargetName)
 			state.CommandCompleted = true
 			if !hasDuration(&a.Description) {
 				result.Completed = true
@@ -151,7 +138,6 @@ func (a KubectlAction) Status(_ context.Context, state *KubectlActionState) (*ac
 			}
 			state.CommandCompleted = true
 		}
-		result.Messages = new(messages)
 	}
 
 	return &result, nil
@@ -191,7 +177,7 @@ func hasDuration(description *action_kit_api.ActionDescription) bool {
 	return false
 }
 
-func (a KubectlAction) Stop(_ context.Context, state *KubectlActionState) (*action_kit_api.StopResult, error) {
+func (a KubectlAction) Stop(ctx context.Context, state *KubectlActionState) (*action_kit_api.StopResult, error) {
 	if state.CmdStateID == "" {
 		log.Debug().
 			Str(state.Opts.LogTargetType, state.Opts.LogTargetName).
@@ -221,23 +207,23 @@ func (a KubectlAction) Stop(_ context.Context, state *KubectlActionState) (*acti
 
 	performRollback := true
 	if len(state.Opts.RollbackPreconditionCommand) > 0 {
-		log.Info().
-			Str(state.Opts.LogTargetType, state.Opts.LogTargetName).
-			Msgf("Check if Rollback for %s is required with command '%s'", state.Opts.LogActionName, strings.Join(state.Opts.RollbackPreconditionCommand, " "))
+		execlog.Info(ctx, "Checking whether %s \"%s\" needs a rollback with command '%s'", state.Opts.LogActionName, state.Opts.LogTargetName, strings.Join(state.Opts.RollbackPreconditionCommand, " "))
 		cmd := exec.Command((state.Opts.RollbackPreconditionCommand)[0], (state.Opts.RollbackPreconditionCommand)[1:]...)
 		output, rollbackPreconditionErr := cmd.CombinedOutput()
 		log.Debug().Msgf("Rollback precondition output: %s", string(output))
 		if rollbackPreconditionErr != nil {
-			log.Info().Msgf("Rollback precondition failed. Skip rollback for %s.", state.Opts.LogActionName)
+			reason := extractErrorFromStdOut(strings.Split(strings.TrimSpace(string(output)), "\n"))
+			if reason == "" {
+				reason = rollbackPreconditionErr.Error()
+			}
+			execlog.Info(ctx, "Skipping the rollback of %s \"%s\": the check failed: %s", state.Opts.LogActionName, state.Opts.LogTargetName, reason)
 			performRollback = false
 		}
 	}
 
 	// rollback action
 	if performRollback && len(state.Opts.RollbackCommand) > 0 {
-		log.Info().
-			Str(state.Opts.LogTargetType, state.Opts.LogTargetName).
-			Msgf("Rollback %s with command '%s'", state.Opts.LogActionName, strings.Join(state.Opts.RollbackCommand, " "))
+		execlog.Info(ctx, "Rolling back %s \"%s\" with command '%s'", state.Opts.LogActionName, state.Opts.LogTargetName, strings.Join(state.Opts.RollbackCommand, " "))
 
 		cmd := exec.Command((state.Opts.RollbackCommand)[0], (state.Opts.RollbackCommand)[1:]...)
 		output, rollbackErr := cmd.CombinedOutput()
@@ -250,15 +236,8 @@ func (a KubectlAction) Stop(_ context.Context, state *KubectlActionState) (*acti
 			Msgf("Rollback completed.")
 	}
 
-	messages := make([]action_kit_api.Message, 0)
-	messages = append(messages, action_kit_api.Message{
-		Level:   extutil.Ptr(action_kit_api.Info),
-		Message: fmt.Sprintf("%s \"%s\" successfully stopped.", upperFirst(state.Opts.LogActionName), state.Opts.LogTargetName),
-	})
-
-	return &action_kit_api.StopResult{
-		Messages: new(messages),
-	}, nil
+	execlog.Info(ctx, "%s \"%s\" successfully stopped.", upperFirst(state.Opts.LogActionName), state.Opts.LogTargetName)
+	return nil, nil
 }
 
 // upperFirst capitalizes only the first letter, so action names in run messages stay sentence case

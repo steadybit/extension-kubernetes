@@ -13,7 +13,9 @@ import (
 	"testing"
 	"time"
 
+	"github.com/google/uuid"
 	"github.com/steadybit/action-kit/go/action_kit_api/v2"
+	"github.com/steadybit/action-kit/go/action_kit_sdk/execlog"
 	"github.com/steadybit/extension-kubernetes/v2/client"
 	"github.com/steadybit/extension-kubernetes/v2/testutil"
 	"github.com/stretchr/testify/assert"
@@ -377,4 +379,52 @@ func stubRunCommand(t *testing.T, fn func(cmd []string) ([]byte, error)) {
 	runCommand = func(_ context.Context, name string, args ...string) ([]byte, error) {
 		return fn(append([]string{name}, args...))
 	}
+}
+
+func Test_Status_logs_each_signalled_container_once(t *testing.T) {
+	originalClient := client.K8S
+	t.Cleanup(func() { client.K8S = originalClient })
+	stopCh := make(chan struct{})
+	defer close(stopCh)
+	pod := &corev1.Pod{
+		ObjectMeta: metav1.ObjectMeta{Name: "checkout-xyz1234", Namespace: "shop"},
+		Spec:       corev1.PodSpec{Containers: []corev1.Container{{Name: "app"}}},
+		Status: corev1.PodStatus{ContainerStatuses: []corev1.ContainerStatus{{
+			Name:         "app",
+			ContainerID:  "containerd://initial",
+			RestartCount: 3,
+			State:        corev1.ContainerState{Running: &corev1.ContainerStateRunning{}},
+		}}},
+	}
+	cs := testclient.NewClientset(pod)
+	client.K8S = client.CreateClient(cs, stopCh, "", client.MockAllPermitted(), testutil.NewFakeDynamicClient())
+	stubRunCommand(t, func([]string) ([]byte, error) { return nil, nil })
+
+	action := NewCrashLoopAction().(CrashLoopAction)
+	state := &CrashLoopState{Namespace: "shop", Pod: "checkout-xyz1234", Signal: "15"}
+	status := func() []string {
+		ctx := execlog.WithCollector(context.Background(), uuid.New(), "test.crashloop")
+		_, err := action.Status(ctx, state)
+		require.NoError(t, err)
+		var lines []string
+		for _, m := range execlog.Collected(ctx) {
+			lines = append(lines, m.Message)
+		}
+		return lines
+	}
+
+	assert.Equal(t, []string{`Sent signal 15 to container "app" in pod "shop/checkout-xyz1234" (restart count 3)`}, status())
+	assert.Empty(t, status(), "the same container is signalled again without a new line")
+
+	restarted := pod.DeepCopy()
+	restarted.Status.ContainerStatuses[0].ContainerID = "containerd://restarted"
+	restarted.Status.ContainerStatuses[0].RestartCount = 4
+	_, err := cs.CoreV1().Pods("shop").UpdateStatus(context.Background(), restarted, metav1.UpdateOptions{})
+	require.NoError(t, err)
+	require.Eventually(t, func() bool {
+		p := client.K8S.PodByNamespaceAndName("shop", "checkout-xyz1234")
+		return p != nil && p.Status.ContainerStatuses[0].ContainerID == "containerd://restarted"
+	}, 5*time.Second, 10*time.Millisecond)
+
+	assert.Equal(t, []string{`Sent signal 15 to container "app" in pod "shop/checkout-xyz1234" (restart count 4)`}, status())
 }

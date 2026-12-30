@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- feat: the run log shows what scale, set image, delete pod, drain node, taint node and the rollout restarts are about to change, including the command and its rollback, and why a rollback was skipped. Cause crash loop shows each container it sends the signal to.
 - feat(chart): optional NetworkPolicy that only admits the Steadybit agent to the extension port (`networkPolicy.create` or `global.networkPolicy.create`, off by default)
 
 ## v2.7.9

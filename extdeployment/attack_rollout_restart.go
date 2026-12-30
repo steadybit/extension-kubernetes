@@ -12,6 +12,7 @@ import (
 	"github.com/rs/zerolog/log"
 	"github.com/steadybit/action-kit/go/action_kit_api/v2"
 	"github.com/steadybit/action-kit/go/action_kit_sdk"
+	"github.com/steadybit/action-kit/go/action_kit_sdk/execlog"
 	extension_kit "github.com/steadybit/extension-kit"
 	"github.com/steadybit/extension-kit/extbuild"
 	"github.com/steadybit/extension-kit/extconversion"
@@ -121,8 +122,8 @@ func (f DeploymentRolloutRestartAction) Prepare(_ context.Context, state *Deploy
 	return nil, nil
 }
 
-func (f DeploymentRolloutRestartAction) Start(_ context.Context, state *DeploymentRolloutRestartState) (*action_kit_api.StartResult, error) {
-	log.Info().Msgf("Starting deployment rollout restart attack for %+v", state)
+func (f DeploymentRolloutRestartAction) Start(ctx context.Context, state *DeploymentRolloutRestartState) (*action_kit_api.StartResult, error) {
+	execlog.Info(ctx, "Restarting the rollout of deployment \"%s/%s\"", state.Namespace, state.Deployment)
 
 	cmd := exec.Command("kubectl",
 		"rollout",
@@ -138,7 +139,7 @@ func (f DeploymentRolloutRestartAction) Start(_ context.Context, state *Deployme
 	return nil, nil
 }
 
-func (f DeploymentRolloutRestartAction) Status(_ context.Context, state *DeploymentRolloutRestartState) (*action_kit_api.StatusResult, error) {
+func (f DeploymentRolloutRestartAction) Status(ctx context.Context, state *DeploymentRolloutRestartState) (*action_kit_api.StatusResult, error) {
 	if !state.Wait {
 		return new(action_kit_api.StatusResult{
 			Completed: true,
@@ -152,6 +153,9 @@ func (f DeploymentRolloutRestartAction) Status(_ context.Context, state *Deploym
 
 	cmdOutStr := string(cmdOut)
 	completed := !strings.Contains(strings.ToLower(cmdOutStr), "waiting")
+	if completed {
+		execlog.Info(ctx, "Rollout of deployment \"%s/%s\" completed", state.Namespace, state.Deployment)
+	}
 	return new(action_kit_api.StatusResult{
 		Completed: completed,
 	}), nil
