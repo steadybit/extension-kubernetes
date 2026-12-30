@@ -9,13 +9,11 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/rs/zerolog/log"
 	"github.com/steadybit/action-kit/go/action_kit_api/v2"
 	"github.com/steadybit/action-kit/go/action_kit_sdk"
 	"github.com/steadybit/action-kit/go/action_kit_sdk/execlog"
 	extension_kit "github.com/steadybit/extension-kit"
 	"github.com/steadybit/extension-kit/extbuild"
-	"github.com/steadybit/extension-kit/extutil"
 	"github.com/steadybit/extension-kubernetes/v2/client"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	"k8s.io/apimachinery/pkg/types"
@@ -91,8 +89,6 @@ func (a *ArgoRolloutRestartAction) Prepare(_ context.Context, state *ArgoRollout
 }
 
 func (a *ArgoRolloutRestartAction) Start(ctx context.Context, state *ArgoRolloutRestartState) (*action_kit_api.StartResult, error) {
-	execlog.Info(ctx, "Restarting Argo rollout \"%s/%s\"", state.Namespace, state.ArgoRollout)
-
 	// Patch spec.restartAt with current time
 	restartAt := time.Now().UTC().Format(time.RFC3339)
 	patchData := map[string]any{
@@ -116,13 +112,6 @@ func (a *ArgoRolloutRestartAction) Start(ctx context.Context, state *ArgoRollout
 		return nil, extension_kit.ToError(fmt.Sprintf("Failed to restart Argo rollout: %v", err), err)
 	}
 
-	log.Info().Msgf("Successfully patched Argo Rollout %s/%s", state.Namespace, state.ArgoRollout)
-	return &action_kit_api.StartResult{
-		Messages: new([]action_kit_api.Message{
-			{
-				Level:   extutil.Ptr(action_kit_api.Info),
-				Message: fmt.Sprintf("Restart triggered for Argo rollout %s/%s", state.Namespace, state.ArgoRollout),
-			},
-		}),
-	}, nil
+	execlog.Info(ctx, "Restart triggered for Argo rollout %s/%s", state.Namespace, state.ArgoRollout)
+	return &action_kit_api.StartResult{}, nil
 }

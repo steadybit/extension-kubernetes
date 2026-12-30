@@ -100,12 +100,10 @@ func TestArgoRolloutRestartAction_Start(t *testing.T) {
 	result, err := action.Start(ctx, &state)
 
 	require.NoError(t, err)
-	require.NotNil(t, result.Messages)
-	require.Len(t, *result.Messages, 1)
-	assert.Contains(t, (*result.Messages)[0].Message, "Restart triggered for Argo rollout default/shop")
+	assert.Nil(t, result.Messages, "the run log gets the line through execlog, not twice")
 	logged := execlog.Collected(ctx)
 	require.Len(t, logged, 1)
-	assert.Equal(t, `Restarting Argo rollout "default/shop"`, logged[0].Message, "the run log says what is about to change")
+	assert.Equal(t, "Restart triggered for Argo rollout default/shop", logged[0].Message)
 
 	updatedRollout, err := dynamicClient.Resource(client.ArgoRolloutGVR).Namespace("default").Get(
 		context.Background(), "shop", metav1.GetOptions{},
