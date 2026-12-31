@@ -167,7 +167,7 @@ func TestStatusCheckNodeCountAtFail(t *testing.T) {
 
 	// Then
 	require.True(t, result.Completed)
-	require.Equal(t, `Cluster "test" has 1 ready nodes, expected at least 2`, result.Error.Title)
+	require.Equal(t, `Ready nodes in cluster "test": 1, expected at least 2`, result.Error.Title)
 }
 
 func TestStatusCheckNodeCountDecreasedBySuccess(t *testing.T) {
@@ -268,7 +268,7 @@ func TestStatusCheckNodeCountDecreasedByFail(t *testing.T) {
 
 	// Then
 	require.True(t, result.Completed)
-	require.Equal(t, `Cluster "test" has 2 ready nodes, expected 1`, result.Error.Title)
+	require.Equal(t, `Ready nodes in cluster "test": 2, expected 1`, result.Error.Title)
 }
 
 func TestStatusCheckNodeCountIncreasedBySuccess(t *testing.T) {
@@ -369,5 +369,5 @@ func TestStatusCheckNodeCountIncreasedByFail(t *testing.T) {
 
 	// Then
 	require.True(t, result.Completed)
-	require.Equal(t, `Cluster "test" has 1 ready nodes, expected 2`, result.Error.Title)
+	require.Equal(t, `Ready nodes in cluster "test": 1, expected 2`, result.Error.Title)
 }

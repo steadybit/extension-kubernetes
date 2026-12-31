@@ -73,7 +73,7 @@ func (a KubectlAction) Prepare(ctx context.Context, state *KubectlActionState, r
 		if errors.As(err, &extensionError) {
 			return nil, extensionError
 		} else {
-			return nil, extension_kit.ToError(fmt.Sprintf("Failed to prepare %s", a.Description.Label), err)
+			return nil, extension_kit.ToError(fmt.Sprintf("Failed to prepare \"%s\"", a.Description.Label), err)
 		}
 	}
 	state.Opts = *opts
@@ -219,13 +219,20 @@ func (a KubectlAction) Stop(ctx context.Context, state *KubectlActionState) (*ac
 	}
 
 	if !state.CommandCompleted {
+		// Only Status sets CommandCompleted, so kubectl may have finished without a poll in between.
+		stillRunning := true
+		if cmdState, err := extcmd.GetCmdState(state.CmdStateID); err == nil {
+			stillRunning = cmdState.Cmd.ProcessState.ExitCode() == -1
+		}
 		// kill command if it is still running
 		if process, err := os.FindProcess(state.Pid); err == nil {
 			_ = process.Kill()
 		} else {
 			return nil, extension_kit.ToError(fmt.Sprintf("Failed to stop the kubectl command to %s \"%s\"", state.Opts.LogActionName, state.Opts.LogTargetName), err)
 		}
-		execlog.Warn(ctx, "Stopped kubectl before it finished to %s \"%s\"", state.Opts.LogActionName, state.Opts.LogTargetName)
+		if stillRunning {
+			execlog.Warn(ctx, "Stopped the kubectl command to %s \"%s\" while it was still running", state.Opts.LogActionName, state.Opts.LogTargetName)
+		}
 	}
 
 	// remove cmd state and read remaining stdout

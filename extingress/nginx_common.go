@@ -59,7 +59,7 @@ func (a *nginxAction) Describe() action_kit_api.ActionDescription {
 func (a *nginxAction) Prepare(_ context.Context, state *NginxState, request action_kit_api.PrepareActionRequestBody) (*action_kit_api.PrepareResult, error) {
 	if a.requiresSteadybitModule {
 		if err := validateNginxSteadybitModule(request.Target.Attributes); err != nil {
-			return nil, extension_kit.AsExtensionError(err, "The NGINX ingress controller lacks the Steadybit sleep module")
+			return nil, extension_kit.AsExtensionError(err, "Failed to verify the Steadybit sleep module of the NGINX ingress controller")
 		}
 	}
 

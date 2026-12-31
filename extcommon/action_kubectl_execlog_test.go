@@ -191,3 +191,24 @@ func TestKubectlAction_names_an_error_printed_in_an_earlier_poll_when_kubectl_fa
 	assert.Equal(t, `Failed to drain node "n1": cannot delete Pods with local storage`, result.Error.Title)
 	assert.Equal(t, "kubectl's output is in the run log above.", *result.Error.Detail)
 }
+
+func TestKubectlAction_doesnt_warn_about_stopping_kubectl_when_it_already_finished(t *testing.T) {
+	opts := KubectlOpts{
+		Command:       []string{"echo", "deployment.apps/checkout scaled"},
+		LogTargetType: "deployment",
+		LogTargetName: "shop/checkout",
+		LogActionName: "scale deployment",
+	}
+	action := KubectlAction{Description: action_kit_api.ActionDescription{Id: "test.kubectl"}}
+	ctx := execlog.WithCollector(context.Background(), uuid.New(), "test.kubectl")
+	cmd := exec.Command(opts.Command[0], opts.Command[1:]...)
+	cmdState := extcmd.NewCmdState(cmd)
+	t.Cleanup(func() { extcmd.RemoveCmdState(cmdState.Id) })
+	require.NoError(t, cmd.Run())
+
+	// No status poll came in between, so CommandCompleted is still false.
+	_, err := action.Stop(ctx, &KubectlActionState{Opts: opts, CmdStateID: cmdState.Id, Pid: cmd.Process.Pid})
+
+	require.NoError(t, err)
+	assert.Equal(t, []string{"info: kubectl: deployment.apps/checkout scaled"}, runLog(ctx))
+}
