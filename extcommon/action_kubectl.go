@@ -231,12 +231,10 @@ func (a KubectlAction) Stop(ctx context.Context, state *KubectlActionState) (*ac
 		if rollbackErr != nil {
 			return nil, extension_kit.ToError(fmt.Sprintf("Failed to rollback %s: %s", state.Opts.LogActionName, string(output)), rollbackErr)
 		}
-		log.Debug().
-			Str(state.Opts.LogTargetType, state.Opts.LogTargetName).
-			Msgf("Rollback completed.")
+		execlog.Info(ctx, "Rollback of %s \"%s\" completed", state.Opts.LogActionName, state.Opts.LogTargetName)
 	}
 
-	execlog.Info(ctx, "%s \"%s\" successfully stopped.", upperFirst(state.Opts.LogActionName), state.Opts.LogTargetName)
+	// Stop only writes to the run log what it did: an action without a rollback (delete pod) has nothing to add.
 	return nil, nil
 }
 

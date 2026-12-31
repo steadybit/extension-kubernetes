@@ -799,7 +799,7 @@ func testScaleDeployment(t *testing.T, m *e2e.Minikube, e *e2e.Extension) {
 	}
 	assert.Contains(t, messages, `Scale deployment "default/nginx-test-scale" completed successfully`)
 	assert.Contains(t, messages, `Rolling back scale deployment "default/nginx-test-scale" with command 'kubectl scale --replicas=2 --namespace=default deployment/nginx-test-scale'`)
-	assert.Contains(t, messages, `Scale deployment "default/nginx-test-scale" successfully stopped.`)
+	assert.Contains(t, messages, `Rollback of scale deployment "default/nginx-test-scale" completed`)
 }
 
 func testCauseCrashLoop(t *testing.T, m *e2e.Minikube, e *e2e.Extension) {

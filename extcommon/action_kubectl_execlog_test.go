@@ -68,8 +68,20 @@ func TestKubectlAction_logs_the_change_and_the_rollback_to_the_run(t *testing.T)
 	assert.Equal(t, []string{`info: Scale deployment "shop/checkout" completed successfully`}, completed)
 	assert.Equal(t, []string{
 		`info: Rolling back scale deployment "shop/checkout" with command 'true --replicas=3 deployment/checkout'`,
-		`info: Scale deployment "shop/checkout" successfully stopped.`,
+		`info: Rollback of scale deployment "shop/checkout" completed`,
 	}, stopped)
+}
+
+func TestKubectlAction_without_a_rollback_adds_nothing_when_stopped(t *testing.T) {
+	_, completed, stopped := runKubectlAction(t, KubectlOpts{
+		Command:       []string{"true", "pod", "inventory-1"},
+		LogTargetType: "pod",
+		LogTargetName: "inventory-1",
+		LogActionName: "delete pod",
+	})
+
+	assert.Equal(t, []string{`info: Delete pod "inventory-1" completed successfully`}, completed)
+	assert.Empty(t, stopped, "the run log ends with the line that the pod was deleted")
 }
 
 func TestKubectlAction_logs_why_the_rollback_is_skipped(t *testing.T) {
@@ -85,6 +97,5 @@ func TestKubectlAction_logs_why_the_rollback_is_skipped(t *testing.T) {
 	assert.Equal(t, []string{
 		`info: Checking whether drain node "n1" needs a rollback with command 'sh -c echo 'Error from server (NotFound): nodes "n1" not found'; exit 1'`,
 		`info: Skipping the rollback of drain node "n1": the check failed: nodes "n1" not found`,
-		`info: Drain node "n1" successfully stopped.`,
 	}, stopped)
 }
