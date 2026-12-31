@@ -12,6 +12,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/steadybit/action-kit/go/action_kit_api/v2"
 	"github.com/steadybit/action-kit/go/action_kit_sdk/execlog"
+	extension_kit "github.com/steadybit/extension-kit"
 	"github.com/steadybit/extension-kit/extcmd"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
@@ -95,7 +96,98 @@ func TestKubectlAction_logs_why_the_rollback_is_skipped(t *testing.T) {
 	})
 
 	assert.Equal(t, []string{
-		`info: Checking whether drain node "n1" needs a rollback with command 'sh -c echo 'Error from server (NotFound): nodes "n1" not found'; exit 1'`,
-		`info: Skipping the rollback of drain node "n1": the check failed: nodes "n1" not found`,
+		`warn: Skipped the rollback of drain node "n1", because 'sh -c echo 'Error from server (NotFound): nodes "n1" not found'; exit 1' failed: nodes "n1" not found. If "n1" still exists, the change is still in place.`,
 	}, stopped)
+}
+
+func TestKubectlAction_logs_kubectls_output_instead_of_a_generic_line(t *testing.T) {
+	_, completed, stopped := runKubectlAction(t, KubectlOpts{
+		Command:         []string{"echo", "deployment.apps/checkout scaled"},
+		RollbackCommand: []string{"echo", "deployment.apps/checkout scaled"},
+		LogTargetType:   "deployment",
+		LogTargetName:   "shop/checkout",
+		LogActionName:   "scale deployment",
+	})
+
+	assert.Equal(t, []string{`info: kubectl: deployment.apps/checkout scaled`}, completed)
+	assert.Equal(t, []string{
+		`info: Rolling back scale deployment "shop/checkout" with command 'echo deployment.apps/checkout scaled'`,
+		`info: kubectl: deployment.apps/checkout scaled`,
+	}, stopped)
+}
+
+func TestKubectlAction_names_the_action_and_target_when_kubectl_fails(t *testing.T) {
+	opts := KubectlOpts{
+		Command:       []string{"sh", "-c", `echo 'Error from server (NotFound): deployments.apps "checkout" not found'; exit 1`},
+		LogTargetType: "deployment",
+		LogTargetName: "shop/checkout",
+		LogActionName: "scale deployment",
+	}
+	action := KubectlAction{Description: action_kit_api.ActionDescription{Id: "test.kubectl"}}
+	ctx := execlog.WithCollector(context.Background(), uuid.New(), "test.kubectl")
+	cmd := exec.Command(opts.Command[0], opts.Command[1:]...)
+	cmdState := extcmd.NewCmdState(cmd)
+	t.Cleanup(func() { extcmd.RemoveCmdState(cmdState.Id) })
+	require.Error(t, cmd.Run())
+
+	result, err := action.Status(ctx, &KubectlActionState{Opts: opts, CmdStateID: cmdState.Id, Pid: cmd.Process.Pid})
+
+	require.NoError(t, err)
+	require.NotNil(t, result.Error)
+	assert.Equal(t, `Failed to scale deployment "shop/checkout": deployments.apps "checkout" not found`, result.Error.Title)
+	assert.Empty(t, runLog(ctx), "kubectl's output is the error's detail, not repeated in the run log")
+}
+
+func TestKubectlAction_names_the_target_when_the_rollback_fails(t *testing.T) {
+	action := KubectlAction{Description: action_kit_api.ActionDescription{Id: "test.kubectl"}}
+	ctx := execlog.WithCollector(context.Background(), uuid.New(), "test.kubectl")
+	state := KubectlActionState{CmdStateID: "gone", CommandCompleted: true, Opts: KubectlOpts{
+		RollbackCommand: []string{"sh", "-c", `echo 'error: taint "k" not found'; exit 1`},
+		LogTargetType:   "node",
+		LogTargetName:   "n1",
+		LogActionName:   "taint node",
+	}}
+
+	_, err := action.Stop(ctx, &state)
+
+	var extErr extension_kit.ExtensionError
+	require.ErrorAs(t, err, &extErr)
+	assert.Equal(t, `Failed to roll back taint node "n1"`, extErr.Title)
+	assert.Equal(t, `error: taint "k" not found`, *extErr.Detail, "kubectl's output is the detail")
+}
+
+func TestKubectlAction_logs_an_error_kubectl_prints_while_running_as_a_warning(t *testing.T) {
+	ctx := execlog.WithCollector(context.Background(), uuid.New(), "test.kubectl")
+	state := KubectlActionState{}
+
+	logOutput(ctx, &state, []string{"evicting pod shop/checkout-1", "error: cannot delete Pods with local storage (use --delete-emptydir-data to override): shop/cart-1"})
+
+	assert.Equal(t, []string{
+		"info: kubectl: evicting pod shop/checkout-1",
+		"warn: kubectl: error: cannot delete Pods with local storage (use --delete-emptydir-data to override): shop/cart-1",
+	}, runLog(ctx))
+	assert.Equal(t, "cannot delete Pods with local storage (use --delete-emptydir-data to override): shop/cart-1", state.LastError)
+}
+
+func TestKubectlAction_names_an_error_printed_in_an_earlier_poll_when_kubectl_fails(t *testing.T) {
+	opts := KubectlOpts{
+		Command:       []string{"sh", "-c", "exit 1"},
+		LogTargetType: "node",
+		LogTargetName: "n1",
+		LogActionName: "drain node",
+	}
+	action := KubectlAction{Description: action_kit_api.ActionDescription{Id: "test.kubectl"}}
+	ctx := execlog.WithCollector(context.Background(), uuid.New(), "test.kubectl")
+	cmd := exec.Command(opts.Command[0], opts.Command[1:]...)
+	cmdState := extcmd.NewCmdState(cmd)
+	t.Cleanup(func() { extcmd.RemoveCmdState(cmdState.Id) })
+	require.Error(t, cmd.Run())
+	state := KubectlActionState{Opts: opts, CmdStateID: cmdState.Id, Pid: cmd.Process.Pid, OutputLogged: true, LastError: "cannot delete Pods with local storage"}
+
+	result, err := action.Status(ctx, &state)
+
+	require.NoError(t, err)
+	require.NotNil(t, result.Error)
+	assert.Equal(t, `Failed to drain node "n1": cannot delete Pods with local storage`, result.Error.Title)
+	assert.Equal(t, "kubectl's output is in the run log above.", *result.Error.Detail)
 }

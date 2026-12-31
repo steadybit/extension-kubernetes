@@ -318,7 +318,7 @@ func (f PodCountCheckAction) Status(_ context.Context, state *PodCountCheckState
 		}
 	default:
 		checkError = new(action_kit_api.ActionKitError{
-			Title:  fmt.Sprintf("Unknown check mode: %s", state.PodCountCheckMode),
+			Title:  fmt.Sprintf("Unknown check mode \"%s\"", state.PodCountCheckMode),
 			Status: extutil.Ptr(action_kit_api.Errored),
 		})
 	}

@@ -138,7 +138,7 @@ func TestHAProxyBlockTrafficAction_Prepare(t *testing.T) {
 
 			// Verify results
 			if tt.wantErr != "" {
-				assert.EqualError(t, err, tt.wantErr)
+				assert.ErrorContains(t, err, tt.wantErr)
 				return
 			}
 

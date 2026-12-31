@@ -12,6 +12,8 @@ import (
 	"github.com/google/uuid"
 	"github.com/rs/zerolog/log"
 	"github.com/steadybit/action-kit/go/action_kit_api/v2"
+	"github.com/steadybit/action-kit/go/action_kit_sdk/execlog"
+	extension_kit "github.com/steadybit/extension-kit"
 	"github.com/steadybit/extension-kit/extutil"
 	"github.com/steadybit/extension-kubernetes/v2/client"
 )
@@ -57,7 +59,7 @@ func (a *nginxAction) Describe() action_kit_api.ActionDescription {
 func (a *nginxAction) Prepare(_ context.Context, state *NginxState, request action_kit_api.PrepareActionRequestBody) (*action_kit_api.PrepareResult, error) {
 	if a.requiresSteadybitModule {
 		if err := validateNginxSteadybitModule(request.Target.Attributes); err != nil {
-			return nil, fmt.Errorf("NGINX steadybit sleep module validation failed: %w", err)
+			return nil, extension_kit.AsExtensionError(err, "The NGINX ingress controller lacks the Steadybit sleep module")
 		}
 	}
 
@@ -67,24 +69,24 @@ func (a *nginxAction) Prepare(_ context.Context, state *NginxState, request acti
 
 	ingress, err := client.K8S.IngressByNamespaceAndName(state.Namespace, state.IngressName, true)
 	if err != nil {
-		return nil, fmt.Errorf("failed to fetch ingress: %w", err)
+		return nil, extension_kit.AsExtensionError(err, fmt.Sprintf("Failed to read ingress \"%s/%s\"", state.Namespace, state.IngressName))
 	}
 
 	state.AnnotationKey = getNginxAnnotationKey(request)
 
 	state.Matcher, err = parseRequestMatcher(request.Config)
 	if err != nil {
-		return nil, err
+		return nil, extension_kit.AsExtensionError(err, "Invalid request conditions")
 	}
 
 	existingSnippet := strings.Split(ingress.Annotations[state.AnnotationKey], "\n")
 	if err = checkNginxRuleConflicts(existingSnippet, state.Matcher); err != nil {
-		return nil, err
+		return nil, extension_kit.AsExtensionError(err, fmt.Sprintf("Ingress \"%s/%s\" already has a conflicting rule", state.Namespace, state.IngressName))
 	}
 
 	if a.checkExistingFn != nil {
 		if err = a.checkExistingFn(existingSnippet); err != nil {
-			return nil, err
+			return nil, extension_kit.AsExtensionError(err, fmt.Sprintf("Ingress \"%s/%s\" already has a conflicting rule", state.Namespace, state.IngressName))
 		}
 	}
 
@@ -110,13 +112,14 @@ func checkNginxRuleConflicts(existingLines []string, matcher RequestMatcher) err
 }
 
 // Start applies the NGINX configuration to begin blocking traffic
-func (a *nginxAction) Start(_ context.Context, state *NginxState) (*action_kit_api.StartResult, error) {
+func (a *nginxAction) Start(ctx context.Context, state *NginxState) (*action_kit_api.StartResult, error) {
 	log.Debug().Msgf("Adding new %s configuration %s:%s", a.description.Label, state.AnnotationKey, state.AnnotationConfig)
 
 	finalAnnotation, err := client.K8S.UpdateIngressAnnotation(context.Background(), state.Namespace, state.IngressName, state.AnnotationKey, state.AnnotationConfig)
 	if err != nil {
-		return nil, fmt.Errorf("failed to start %s action: %w", a.description.Label, err)
+		return nil, extension_kit.AsExtensionError(err, fmt.Sprintf("Failed to add the %s rule to ingress \"%s/%s\"", a.description.Label, state.Namespace, state.IngressName))
 	}
+	execlog.Info(ctx, "Added the %s rule to annotation %s of ingress \"%s/%s\"", a.description.Label, state.AnnotationKey, state.Namespace, state.IngressName)
 
 	// Check for conflicting actions in the final annotation
 	if finalAnnotation != "" {
@@ -135,7 +138,10 @@ func (a *nginxAction) Start(_ context.Context, state *NginxState) (*action_kit_a
 
 		// Return error if both actions are present
 		if hasDelayAction && hasBlockAction {
-			return nil, fmt.Errorf("cannot start action: both delay and block actions are already active on ingress %s/%s - they would interfere with each other on the same matching request", state.Namespace, state.IngressName)
+			return nil, &extension_kit.ExtensionError{
+				Title:  fmt.Sprintf("Ingress \"%s/%s\" has both a delay and a block rule from Steadybit", state.Namespace, state.IngressName),
+				Detail: new("They would interfere with each other on matching requests. The rule of this step was already added to the annotation."),
+			}
 		}
 	}
 
@@ -143,8 +149,8 @@ func (a *nginxAction) Start(_ context.Context, state *NginxState) (*action_kit_a
 }
 
 // Stop removes the NGINX configuration to stop blocking traffic
-func (a *nginxAction) Stop(_ context.Context, state *NginxState) (*action_kit_api.StopResult, error) {
-	err := client.K8S.RemoveIngressAnnotationBlock(
+func (a *nginxAction) Stop(ctx context.Context, state *NginxState) (*action_kit_api.StopResult, error) {
+	removed, err := client.K8S.RemoveIngressAnnotationBlock(
 		context.Background(),
 		state.Namespace,
 		state.IngressName,
@@ -154,9 +160,9 @@ func (a *nginxAction) Stop(_ context.Context, state *NginxState) (*action_kit_ap
 		getNginxEndMarker(state.ExecutionId, a.subtype),
 	)
 	if err != nil {
-		return nil, fmt.Errorf("failed to stop %s action: %w", a.description.Label, err)
+		return nil, extension_kit.AsExtensionError(err, fmt.Sprintf("Failed to remove the %s rule from ingress \"%s/%s\"", a.description.Label, state.Namespace, state.IngressName))
 	}
-
+	logRuleRemoved(ctx, removed, a.description.Label, state.Namespace, state.IngressName)
 	return nil, nil
 }
 

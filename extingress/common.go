@@ -4,11 +4,13 @@
 package extingress
 
 import (
+	"context"
 	"fmt"
 	"strings"
 	"unicode"
 
 	"github.com/steadybit/action-kit/go/action_kit_api/v2"
+	"github.com/steadybit/action-kit/go/action_kit_sdk/execlog"
 	"github.com/steadybit/extension-kit/extbuild"
 	"github.com/steadybit/extension-kit/extutil"
 )
@@ -91,5 +93,14 @@ func getCommonActionDescription(targetType, id, label, description, icon string)
 				Required:     new(true),
 			},
 		},
+	}
+}
+
+// logRuleRemoved tells the run log whether Stop removed the step's rule, or found it already gone.
+func logRuleRemoved(ctx context.Context, removed bool, label, namespace, ingress string) {
+	if removed {
+		execlog.Info(ctx, "Removed the %s rule from ingress \"%s/%s\"", label, namespace, ingress)
+	} else {
+		execlog.Info(ctx, "The %s rule was no longer on ingress \"%s/%s\", nothing to remove", label, namespace, ingress)
 	}
 }

@@ -406,7 +406,7 @@ func testCheckRolloutTwice(t *testing.T, m *e2e.Minikube, e *e2e.Extension) {
 				require.NoError(t, secoundTimeAction.Wait())
 			} else {
 				require.Error(t, secondErr)
-				assert.Contains(t, secondErr.Error(), "Cannot start rollout restart: There is already an ongoing rollout for this deployment")
+				assert.Contains(t, secondErr.Error(), "already has a rollout in progress")
 			}
 		})
 	}
@@ -797,9 +797,10 @@ func testScaleDeployment(t *testing.T, m *e2e.Minikube, e *e2e.Extension) {
 	for _, message := range action.Messages() {
 		messages = append(messages, message.Message)
 	}
-	assert.Contains(t, messages, `Scale deployment "default/nginx-test-scale" completed successfully`)
-	assert.Contains(t, messages, `Rolling back scale deployment "default/nginx-test-scale" with command 'kubectl scale --replicas=2 --namespace=default deployment/nginx-test-scale'`)
-	assert.Contains(t, messages, `Rollback of scale deployment "default/nginx-test-scale" completed`)
+	// kubectl prints the same line for the change and for the rollback, and it replaces the generic completion lines.
+	rollingBack := `Rolling back scale deployment "default/nginx-test-scale" with command 'kubectl scale --replicas=2 --namespace=default deployment/nginx-test-scale'`
+	kubectlOutput := `kubectl: deployment.apps/nginx-test-scale scaled`
+	assert.Equal(t, []string{kubectlOutput, rollingBack, kubectlOutput}, messages)
 }
 
 func testCauseCrashLoop(t *testing.T, m *e2e.Minikube, e *e2e.Extension) {

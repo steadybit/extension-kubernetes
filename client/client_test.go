@@ -315,7 +315,7 @@ func TestRemoveAnnotationBlockMethod(t *testing.T) {
 			}
 
 			// Call the method being tested
-			err := client.RemoveIngressAnnotationBlock(
+			_, err := client.RemoveIngressAnnotationBlock(
 				context.Background(),
 				tt.namespace,
 				tt.ingressName,

@@ -7,8 +7,8 @@ import (
 	"context"
 	"fmt"
 
-	"github.com/rs/zerolog/log"
 	"github.com/steadybit/action-kit/go/action_kit_api/v2"
+	"github.com/steadybit/action-kit/go/action_kit_sdk/execlog"
 	extension_kit "github.com/steadybit/extension-kit"
 	"github.com/steadybit/extension-kit/extbuild"
 	"github.com/steadybit/extension-kit/extutil"
@@ -59,7 +59,7 @@ func (a *backendTrafficPolicyAction) Prepare(ctx context.Context, state *ActionS
 
 	faultSpec, err := a.buildFaultSpecFn(request.Config)
 	if err != nil {
-		return nil, extension_kit.ToError(fmt.Sprintf("Failed to build fault configuration: %v", err), err)
+		return nil, extension_kit.ToError("Failed to build the fault configuration", err)
 	}
 	state.FaultSpec = faultSpec
 
@@ -83,39 +83,45 @@ func (a *backendTrafficPolicyAction) Start(ctx context.Context, state *ActionSta
 	policy := buildBackendTrafficPolicy(state.Namespace, state.PolicyName, state.ExecutionId, state.RouteName, state.SectionName, state.FaultSpec)
 	_, err := a.k8s.DynamicClient().Resource(client.BackendTrafficPolicyGVR).Namespace(state.Namespace).Create(ctx, policy, metav1.CreateOptions{})
 	if err != nil {
-		return nil, extension_kit.ToError(fmt.Sprintf("Failed to create BackendTrafficPolicy %s/%s: %v", state.Namespace, state.PolicyName, err), err)
+		return nil, extension_kit.ToError(fmt.Sprintf("Failed to create BackendTrafficPolicy \"%s/%s\"", state.Namespace, state.PolicyName), err)
 	}
 
-	log.Info().Msgf("Created BackendTrafficPolicy %s/%s targeting HTTPRoute %s", state.Namespace, state.PolicyName, state.RouteName)
-	return &action_kit_api.StartResult{
-		Messages: new([]action_kit_api.Message{
-			{
-				Level:   extutil.Ptr(action_kit_api.Info),
-				Message: fmt.Sprintf("Applied BackendTrafficPolicy %s to HTTPRoute %s/%s", state.PolicyName, state.Namespace, state.RouteName),
-			},
-		}),
-	}, nil
+	execlog.Info(ctx, "Applied BackendTrafficPolicy \"%s/%s\" to %s", state.Namespace, state.PolicyName, routeDescription(state))
+	return &action_kit_api.StartResult{}, nil
+}
+
+// routeDescription names the HTTPRoute and, if set, its section, as the run log shows them.
+func routeDescription(state *ActionState) string {
+	if state.SectionName != "" {
+		return fmt.Sprintf("section \"%s\" of HTTPRoute \"%s/%s\"", state.SectionName, state.Namespace, state.RouteName)
+	}
+	return fmt.Sprintf("HTTPRoute \"%s/%s\"", state.Namespace, state.RouteName)
 }
 
 func (a *backendTrafficPolicyAction) Stop(ctx context.Context, state *ActionState) (*action_kit_api.StopResult, error) {
 	err := a.k8s.DynamicClient().Resource(client.BackendTrafficPolicyGVR).Namespace(state.Namespace).Delete(ctx, state.PolicyName, metav1.DeleteOptions{})
-	if err != nil && !k8sErrors.IsNotFound(err) {
-		return nil, extension_kit.ToError(fmt.Sprintf("Failed to delete BackendTrafficPolicy %s/%s: %v", state.Namespace, state.PolicyName, err), err)
+	if k8sErrors.IsNotFound(err) {
+		execlog.Info(ctx, "BackendTrafficPolicy \"%s/%s\" was already gone, nothing to remove", state.Namespace, state.PolicyName)
+		return nil, nil
+	}
+	if err != nil {
+		return nil, extension_kit.ToError(fmt.Sprintf("Failed to delete BackendTrafficPolicy \"%s/%s\"", state.Namespace, state.PolicyName), err)
 	}
 
-	log.Info().Msgf("Removed BackendTrafficPolicy %s/%s", state.Namespace, state.PolicyName)
+	execlog.Info(ctx, "Removed BackendTrafficPolicy \"%s/%s\" from %s", state.Namespace, state.PolicyName, routeDescription(state))
 	return nil, nil
 }
 
 func (a *backendTrafficPolicyAction) checkConflict(ctx context.Context, state *ActionState) error {
 	list, err := a.k8s.DynamicClient().Resource(client.BackendTrafficPolicyGVR).Namespace(state.Namespace).List(ctx, metav1.ListOptions{})
 	if err != nil {
-		return extension_kit.ToError(fmt.Sprintf("Failed to list existing BackendTrafficPolicies in namespace %s: %v", state.Namespace, err), err)
+		return extension_kit.ToError(fmt.Sprintf("Failed to list the BackendTrafficPolicies in namespace \"%s\"", state.Namespace), err)
 	}
 	if conflict := findConflictingPolicy(list.Items, state.RouteName, state.SectionName, state.PolicyName); conflict != "" {
-		return extension_kit.ToError(fmt.Sprintf(
-			"An existing BackendTrafficPolicy %q already targets HTTPRoute %s/%s. Envoy Gateway resolves conflicts oldest-wins, so this attack would have no effect. Remove the existing policy or target a different route.",
-			conflict, state.Namespace, state.RouteName), nil)
+		return &extension_kit.ExtensionError{
+			Title:  fmt.Sprintf("BackendTrafficPolicy \"%s/%s\" already targets HTTPRoute \"%s/%s\"", state.Namespace, conflict, state.Namespace, state.RouteName),
+			Detail: new("Envoy Gateway resolves conflicts oldest-wins, so this attack would have no effect. Remove the existing policy or target a different route."),
+		}
 	}
 	return nil
 }

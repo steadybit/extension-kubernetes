@@ -109,7 +109,7 @@ func (f CheckDeploymentRolloutStatusAction) Status(_ context.Context, state *Che
 		return new(action_kit_api.StatusResult{
 			Completed: true,
 			Error: new(action_kit_api.ActionKitError{
-				Title:  fmt.Sprintf("Timed out waiting for deployment \"%s\" in namespace \"%s\" to complete rollout", state.Deployment, state.Namespace),
+				Title:  fmt.Sprintf("Rollout of deployment \"%s/%s\" didn't finish in time", state.Namespace, state.Deployment),
 				Status: extutil.Ptr(action_kit_api.Failed),
 			}),
 		}), nil
@@ -124,7 +124,7 @@ func (f CheckDeploymentRolloutStatusAction) Status(_ context.Context, state *Che
 		fmt.Sprintf("deployment/%s", state.Deployment))
 	cmdOut, cmdErr := cmd.CombinedOutput()
 	if cmdErr != nil {
-		return nil, extension_kit.ToError(fmt.Sprintf("Failed to execute rollout status check: %s", cmdOut), cmdErr)
+		return nil, kubectlError(fmt.Sprintf("Failed to check the rollout status of deployment \"%s/%s\"", state.Namespace, state.Deployment), cmdOut, cmdErr)
 	}
 
 	cmdOutStr := string(cmdOut)

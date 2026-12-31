@@ -98,7 +98,7 @@ func (a *ArgoRolloutRestartAction) Start(ctx context.Context, state *ArgoRollout
 	}
 	patchBytes, err := json.Marshal(patchData)
 	if err != nil {
-		return nil, extension_kit.ToError(fmt.Sprintf("Failed to marshal patch data: %v", err), err)
+		return nil, extension_kit.ToError("Failed to build the restart patch", err)
 	}
 
 	_, err = a.k8s.DynamicClient().Resource(client.ArgoRolloutGVR).Namespace(state.Namespace).Patch(
@@ -109,9 +109,9 @@ func (a *ArgoRolloutRestartAction) Start(ctx context.Context, state *ArgoRollout
 		metav1.PatchOptions{},
 	)
 	if err != nil {
-		return nil, extension_kit.ToError(fmt.Sprintf("Failed to restart Argo rollout: %v", err), err)
+		return nil, extension_kit.ToError(fmt.Sprintf("Failed to restart Argo rollout \"%s/%s\"", state.Namespace, state.ArgoRollout), err)
 	}
 
-	execlog.Info(ctx, "Restart triggered for Argo rollout %s/%s", state.Namespace, state.ArgoRollout)
+	execlog.Info(ctx, "Restart triggered for Argo rollout \"%s/%s\"", state.Namespace, state.ArgoRollout)
 	return &action_kit_api.StartResult{}, nil
 }

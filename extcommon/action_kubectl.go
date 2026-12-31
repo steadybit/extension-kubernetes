@@ -40,6 +40,11 @@ type KubectlActionState struct {
 	CmdStateID       string      `json:"cmdStateId"`
 	Pid              int         `json:"pid"`
 	CommandCompleted bool        `json:"commandCompleted"`
+	// OutputLogged is set once kubectl's output reached the run log, which then says how the command ended.
+	OutputLogged bool `json:"outputLogged,omitempty"`
+	// LastError is the last error kubectl printed while it was running. Those lines are already in the run log, so a
+	// later failure still names the error when its own output doesn't contain it.
+	LastError string `json:"lastError,omitempty"`
 }
 
 type KubectlOptsProvider func(ctx context.Context, request action_kit_api.PrepareActionRequestBody) (*KubectlOpts, error)
@@ -68,7 +73,7 @@ func (a KubectlAction) Prepare(ctx context.Context, state *KubectlActionState, r
 		if errors.As(err, &extensionError) {
 			return nil, extensionError
 		} else {
-			return nil, extension_kit.ToError("Failed to prepare settings", err)
+			return nil, extension_kit.ToError(fmt.Sprintf("Failed to prepare %s", a.Description.Label), err)
 		}
 	}
 	state.Opts = *opts
@@ -83,7 +88,7 @@ func (a KubectlAction) Start(ctx context.Context, state *KubectlActionState) (*a
 	state.CmdStateID = cmdState.Id
 	err := cmd.Start()
 	if err != nil {
-		return nil, extension_kit.ToError(fmt.Sprintf("Failed to %s", state.Opts.LogActionName), err)
+		return nil, extension_kit.ToError(fmt.Sprintf("Failed to start kubectl to %s \"%s\"", state.Opts.LogActionName, state.Opts.LogTargetName), err)
 	}
 
 	state.Pid = cmd.Process.Pid
@@ -110,37 +115,65 @@ func (a KubectlAction) Status(ctx context.Context, state *KubectlActionState) (*
 
 		cmdState, err := extcmd.GetCmdState(state.CmdStateID)
 		if err != nil {
-			return nil, extension_kit.ToError("Failed to find command state", err)
+			return nil, extension_kit.ToError(fmt.Sprintf("Lost track of the kubectl command to %s \"%s\"", state.Opts.LogActionName, state.Opts.LogTargetName), err)
 		}
 
 		// check if command is still running
 		exitCode := cmdState.Cmd.ProcessState.ExitCode()
 		stdOut := cmdState.GetLines(false)
-		stdOutToLog(stdOut, state.Opts)
 		if exitCode == -1 {
+			logOutput(ctx, state, stdOut)
 			// The agent doesn't show debug Messages, so this stays in the extension's log.
 			execlog.Debug(ctx, "%s \"%s\" still running", upperFirst(state.Opts.LogActionName), state.Opts.LogTargetName)
 		} else if exitCode == 0 {
-			execlog.Info(ctx, "%s \"%s\" completed successfully", upperFirst(state.Opts.LogActionName), state.Opts.LogTargetName)
+			logOutput(ctx, state, stdOut)
+			if !state.OutputLogged {
+				execlog.Info(ctx, "%s \"%s\" completed successfully", upperFirst(state.Opts.LogActionName), state.Opts.LogTargetName)
+			}
 			state.CommandCompleted = true
 			if !hasDuration(&a.Description) {
 				result.Completed = true
 			}
 		} else {
+			// The output of this poll becomes the error's detail, so it only goes to the extension's log here.
+			stdOutToLog(stdOut, state.Opts)
+			reason := fmt.Sprintf("exit code %d", exitCode)
+			if stdOutError := extractErrorFromStdOut(stdOut); stdOutError != "" {
+				reason = stdOutError
+			} else if state.LastError != "" {
+				reason = state.LastError
+			}
+			detail := strings.Join(stdOut, "\n")
+			if strings.TrimSpace(detail) == "" && state.OutputLogged {
+				detail = "kubectl's output is in the run log above."
+			}
 			result.Completed = true
 			result.Error = &action_kit_api.ActionKitError{
 				Status: extutil.Ptr(action_kit_api.Errored),
-				Title:  fmt.Sprintf("Failed to %s exit-code %d", state.Opts.LogActionName, exitCode),
-				Detail: new(strings.Join(stdOut, "\n")),
-			}
-			if stdOutError := extractErrorFromStdOut(stdOut); stdOutError != "" {
-				result.Error.Title = stdOutError
+				Title:  fmt.Sprintf("Failed to %s \"%s\": %s", state.Opts.LogActionName, state.Opts.LogTargetName, reason),
+				Detail: new(detail),
 			}
 			state.CommandCompleted = true
 		}
 	}
 
 	return &result, nil
+}
+
+// logOutput writes kubectl's own output to the run log, e.g. "deployment.apps/checkout scaled" or the pods a drain
+// evicts. It says more precisely than a generic line what the command did.
+func logOutput(ctx context.Context, state *KubectlActionState, lines []string) {
+	for _, line := range lines {
+		if trimmed := strings.TrimSpace(strings.ReplaceAll(line, "\n", "")); len(trimmed) > 0 {
+			if kubectlError := extractErrorFromStdOut([]string{trimmed}); kubectlError != "" {
+				execlog.Warn(ctx, "kubectl: %s", trimmed)
+				state.LastError = kubectlError
+			} else {
+				execlog.Info(ctx, "kubectl: %s", trimmed)
+			}
+			state.OutputLogged = true
+		}
+	}
 }
 
 func stdOutToLog(lines []string, opts KubectlOpts) {
@@ -190,24 +223,21 @@ func (a KubectlAction) Stop(ctx context.Context, state *KubectlActionState) (*ac
 		if process, err := os.FindProcess(state.Pid); err == nil {
 			_ = process.Kill()
 		} else {
-			return nil, extension_kit.ToError("Failed to find process", err)
+			return nil, extension_kit.ToError(fmt.Sprintf("Failed to stop the kubectl command to %s \"%s\"", state.Opts.LogActionName, state.Opts.LogTargetName), err)
 		}
-		log.Debug().
-			Str(state.Opts.LogTargetType, state.Opts.LogTargetName).
-			Msg("Command was still running - killed now.")
+		execlog.Warn(ctx, "Stopped kubectl before it finished to %s \"%s\"", state.Opts.LogActionName, state.Opts.LogTargetName)
 	}
 
 	// remove cmd state and read remaining stdout
 	if cmdState, err := extcmd.GetCmdState(state.CmdStateID); err == nil {
 		extcmd.RemoveCmdState(state.CmdStateID)
-		// read Stout and log it
-		stdOut := cmdState.GetLines(true)
-		stdOutToLog(stdOut, state.Opts)
+		logOutput(ctx, state, cmdState.GetLines(true))
 	}
 
 	performRollback := true
 	if len(state.Opts.RollbackPreconditionCommand) > 0 {
-		execlog.Info(ctx, "Checking whether %s \"%s\" needs a rollback with command '%s'", state.Opts.LogActionName, state.Opts.LogTargetName, strings.Join(state.Opts.RollbackPreconditionCommand, " "))
+		precondition := strings.Join(state.Opts.RollbackPreconditionCommand, " ")
+		execlog.Debug(ctx, "Checking whether %s \"%s\" needs a rollback with command '%s'", state.Opts.LogActionName, state.Opts.LogTargetName, precondition)
 		cmd := exec.Command((state.Opts.RollbackPreconditionCommand)[0], (state.Opts.RollbackPreconditionCommand)[1:]...)
 		output, rollbackPreconditionErr := cmd.CombinedOutput()
 		log.Debug().Msgf("Rollback precondition output: %s", string(output))
@@ -216,7 +246,7 @@ func (a KubectlAction) Stop(ctx context.Context, state *KubectlActionState) (*ac
 			if reason == "" {
 				reason = rollbackPreconditionErr.Error()
 			}
-			execlog.Info(ctx, "Skipping the rollback of %s \"%s\": the check failed: %s", state.Opts.LogActionName, state.Opts.LogTargetName, reason)
+			execlog.Warn(ctx, "Skipped the rollback of %s \"%s\", because '%s' failed: %s. If \"%s\" still exists, the change is still in place.", state.Opts.LogActionName, state.Opts.LogTargetName, precondition, reason, state.Opts.LogTargetName)
 			performRollback = false
 		}
 	}
@@ -227,11 +257,25 @@ func (a KubectlAction) Stop(ctx context.Context, state *KubectlActionState) (*ac
 
 		cmd := exec.Command((state.Opts.RollbackCommand)[0], (state.Opts.RollbackCommand)[1:]...)
 		output, rollbackErr := cmd.CombinedOutput()
+		lines := strings.Split(strings.TrimSpace(string(output)), "\n")
 
 		if rollbackErr != nil {
-			return nil, extension_kit.ToError(fmt.Sprintf("Failed to rollback %s: %s", state.Opts.LogActionName, string(output)), rollbackErr)
+			detail := strings.TrimSpace(string(output))
+			if detail == "" {
+				detail = rollbackErr.Error()
+			}
+			return nil, extension_kit.ToError(fmt.Sprintf("Failed to roll back %s \"%s\"", state.Opts.LogActionName, state.Opts.LogTargetName), errors.New(detail))
 		}
-		execlog.Info(ctx, "Rollback of %s \"%s\" completed", state.Opts.LogActionName, state.Opts.LogTargetName)
+		rollbackLogged := false
+		for _, line := range lines {
+			if trimmed := strings.TrimSpace(line); trimmed != "" {
+				execlog.Info(ctx, "kubectl: %s", trimmed)
+				rollbackLogged = true
+			}
+		}
+		if !rollbackLogged {
+			execlog.Info(ctx, "Rollback of %s \"%s\" completed", state.Opts.LogActionName, state.Opts.LogTargetName)
+		}
 	}
 
 	// Stop only writes to the run log what it did: an action without a rollback (delete pod) has nothing to add.
