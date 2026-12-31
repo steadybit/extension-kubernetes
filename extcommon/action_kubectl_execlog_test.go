@@ -8,6 +8,7 @@ import (
 	"fmt"
 	"os/exec"
 	"testing"
+	"time"
 
 	"github.com/google/uuid"
 	"github.com/steadybit/action-kit/go/action_kit_api/v2"
@@ -26,28 +27,24 @@ func runLog(ctx context.Context) []string {
 	return lines
 }
 
-// runKubectlAction runs Start, then Status and Stop for a command that already finished. Status reads the command's
-// ProcessState, which the goroutine started by Start writes without synchronisation, so the test doesn't let them overlap.
+// runKubectlAction runs Start, polls Status until the command finished, then runs Stop, as the agent does.
 func runKubectlAction(t *testing.T, opts KubectlOpts) (started, completed, stopped []string) {
 	t.Helper()
 	action := KubectlAction{Description: action_kit_api.ActionDescription{Id: "test.kubectl"}}
 	ctx := execlog.WithCollector(context.Background(), uuid.New(), "test.kubectl")
 
-	startState := KubectlActionState{Opts: opts}
-	_, err := action.Start(ctx, &startState)
+	state := KubectlActionState{Opts: opts}
+	_, err := action.Start(ctx, &state)
 	require.NoError(t, err)
-	t.Cleanup(func() { extcmd.RemoveCmdState(startState.CmdStateID) })
+	t.Cleanup(func() { extcmd.RemoveCmdState(state.CmdStateID) })
 	started = runLog(ctx)
 
-	cmd := exec.Command(opts.Command[0], opts.Command[1:]...)
-	cmdState := extcmd.NewCmdState(cmd)
-	require.NoError(t, cmd.Run())
-	state := KubectlActionState{Opts: opts, CmdStateID: cmdState.Id, Pid: cmd.Process.Pid}
-
-	result, err := action.Status(ctx, &state)
-	require.NoError(t, err)
-	require.Nil(t, result.Error)
-	require.True(t, state.CommandCompleted)
+	require.Eventually(t, func() bool {
+		result, err := action.Status(ctx, &state)
+		require.NoError(t, err)
+		require.Nil(t, result.Error)
+		return state.CommandCompleted
+	}, 5*time.Second, 10*time.Millisecond)
 	completed = runLog(ctx)
 
 	_, err = action.Stop(ctx, &state)
@@ -128,7 +125,7 @@ func TestKubectlAction_names_the_action_and_target_when_kubectl_fails(t *testing
 	cmd := exec.Command(opts.Command[0], opts.Command[1:]...)
 	cmdState := extcmd.NewCmdState(cmd)
 	t.Cleanup(func() { extcmd.RemoveCmdState(cmdState.Id) })
-	require.Error(t, cmd.Run())
+	require.Error(t, runToEnd(cmd, cmdState))
 
 	result, err := action.Status(ctx, &KubectlActionState{Opts: opts, CmdStateID: cmdState.Id, Pid: cmd.Process.Pid})
 
@@ -181,7 +178,7 @@ func TestKubectlAction_names_an_error_printed_in_an_earlier_poll_when_kubectl_fa
 	cmd := exec.Command(opts.Command[0], opts.Command[1:]...)
 	cmdState := extcmd.NewCmdState(cmd)
 	t.Cleanup(func() { extcmd.RemoveCmdState(cmdState.Id) })
-	require.Error(t, cmd.Run())
+	require.Error(t, runToEnd(cmd, cmdState))
 	state := KubectlActionState{Opts: opts, CmdStateID: cmdState.Id, Pid: cmd.Process.Pid, OutputLogged: true, LastError: "cannot delete Pods with local storage"}
 
 	result, err := action.Status(ctx, &state)
@@ -204,11 +201,19 @@ func TestKubectlAction_doesnt_warn_about_stopping_kubectl_when_it_already_finish
 	cmd := exec.Command(opts.Command[0], opts.Command[1:]...)
 	cmdState := extcmd.NewCmdState(cmd)
 	t.Cleanup(func() { extcmd.RemoveCmdState(cmdState.Id) })
-	require.NoError(t, cmd.Run())
+	require.NoError(t, runToEnd(cmd, cmdState))
 
 	// No status poll came in between, so CommandCompleted is still false.
 	_, err := action.Stop(ctx, &KubectlActionState{Opts: opts, CmdStateID: cmdState.Id, Pid: cmd.Process.Pid})
 
 	require.NoError(t, err)
 	assert.Equal(t, []string{"info: kubectl: deployment.apps/checkout scaled"}, runLog(ctx))
+}
+
+// runToEnd runs the command the way Start does, so its CmdState records the exit code.
+func runToEnd(cmd *exec.Cmd, cmdState *extcmd.CmdState) error {
+	if err := cmd.Start(); err != nil {
+		return err
+	}
+	return cmdState.Wait()
 }

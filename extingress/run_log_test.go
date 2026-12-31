@@ -37,13 +37,13 @@ func TestNginxAction_tells_the_run_log_when_it_adds_and_removes_its_rule(t *test
 
 	_, err = action.Start(ctx, &state)
 	require.NoError(t, err)
-	assert.Equal(t, []string{`info: Added the NGINX block traffic rule to annotation nginx.ingress.kubernetes.io/configuration-snippet of ingress "demo/test-nginx-ingress"`}, runLogLines(ctx))
+	assert.Equal(t, []string{`info: Added the "NGINX block traffic" rule to annotation nginx.ingress.kubernetes.io/configuration-snippet of ingress "demo/test-nginx-ingress"`}, runLogLines(ctx))
 
 	_, err = action.Stop(ctx, &state)
 	require.NoError(t, err)
-	assert.Equal(t, []string{`info: Removed the NGINX block traffic rule from ingress "demo/test-nginx-ingress"`}, runLogLines(ctx))
+	assert.Equal(t, []string{`info: Removed the "NGINX block traffic" rule from ingress "demo/test-nginx-ingress"`}, runLogLines(ctx))
 
 	_, err = action.Stop(ctx, &state)
 	require.NoError(t, err)
-	assert.Equal(t, []string{`info: The NGINX block traffic rule was no longer on ingress "demo/test-nginx-ingress", nothing to remove`}, runLogLines(ctx))
+	assert.Equal(t, []string{`info: The "NGINX block traffic" rule was no longer on ingress "demo/test-nginx-ingress", nothing to remove`}, runLogLines(ctx))
 }

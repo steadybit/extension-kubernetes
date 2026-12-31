@@ -106,9 +106,9 @@ func (a *haProxyAction) Start(ctx context.Context, state *HAProxyState) (*action
 
 	_, err := client.K8S.UpdateIngressAnnotation(context.Background(), state.Namespace, state.IngressName, state.AnnotationKey, state.AnnotationConfig)
 	if err != nil {
-		return nil, extension_kit.AsExtensionError(err, fmt.Sprintf("Failed to add the %s rule to ingress \"%s/%s\"", a.description.Label, state.Namespace, state.IngressName))
+		return nil, extension_kit.AsExtensionError(err, fmt.Sprintf("Failed to add the \"%s\" rule to ingress \"%s/%s\"", a.description.Label, state.Namespace, state.IngressName))
 	}
-	execlog.Info(ctx, "Added the %s rule to annotation %s of ingress \"%s/%s\"", a.description.Label, state.AnnotationKey, state.Namespace, state.IngressName)
+	execlog.Info(ctx, "Added the \"%s\" rule to annotation %s of ingress \"%s/%s\"", a.description.Label, state.AnnotationKey, state.Namespace, state.IngressName)
 	return nil, nil
 }
 
@@ -124,7 +124,7 @@ func (a *haProxyAction) Stop(ctx context.Context, state *HAProxyState) (*action_
 		getHAProxyEndMarker(state.ExecutionId),
 	)
 	if err != nil {
-		return nil, extension_kit.AsExtensionError(err, fmt.Sprintf("Failed to remove the %s rule from ingress \"%s/%s\"", a.description.Label, state.Namespace, state.IngressName))
+		return nil, extension_kit.AsExtensionError(err, fmt.Sprintf("Failed to remove the \"%s\" rule from ingress \"%s/%s\"", a.description.Label, state.Namespace, state.IngressName))
 	}
 	logRuleRemoved(ctx, removed, a.description.Label, state.Namespace, state.IngressName)
 	return nil, nil

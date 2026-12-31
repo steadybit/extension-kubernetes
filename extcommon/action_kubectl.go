@@ -93,7 +93,7 @@ func (a KubectlAction) Start(ctx context.Context, state *KubectlActionState) (*a
 
 	state.Pid = cmd.Process.Pid
 	go func() {
-		cmdErr := cmd.Wait()
+		cmdErr := cmdState.Wait()
 		if cmdErr != nil {
 			log.Error().
 				Str(state.Opts.LogTargetType, state.Opts.LogTargetName).
@@ -119,7 +119,7 @@ func (a KubectlAction) Status(ctx context.Context, state *KubectlActionState) (*
 		}
 
 		// check if command is still running
-		exitCode := cmdState.Cmd.ProcessState.ExitCode()
+		exitCode := cmdState.ExitCode()
 		stdOut := cmdState.GetLines(false)
 		if exitCode == -1 {
 			logOutput(ctx, state, stdOut)
@@ -222,7 +222,7 @@ func (a KubectlAction) Stop(ctx context.Context, state *KubectlActionState) (*ac
 		// Only Status sets CommandCompleted, so kubectl may have finished without a poll in between.
 		stillRunning := true
 		if cmdState, err := extcmd.GetCmdState(state.CmdStateID); err == nil {
-			stillRunning = cmdState.Cmd.ProcessState.ExitCode() == -1
+			stillRunning = cmdState.ExitCode() == -1
 		}
 		// kill command if it is still running
 		if process, err := os.FindProcess(state.Pid); err == nil {

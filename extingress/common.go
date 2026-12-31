@@ -99,8 +99,8 @@ func getCommonActionDescription(targetType, id, label, description, icon string)
 // logRuleRemoved tells the run log whether Stop removed the step's rule, or found it already gone.
 func logRuleRemoved(ctx context.Context, removed bool, label, namespace, ingress string) {
 	if removed {
-		execlog.Info(ctx, "Removed the %s rule from ingress \"%s/%s\"", label, namespace, ingress)
+		execlog.Info(ctx, "Removed the \"%s\" rule from ingress \"%s/%s\"", label, namespace, ingress)
 	} else {
-		execlog.Info(ctx, "The %s rule was no longer on ingress \"%s/%s\", nothing to remove", label, namespace, ingress)
+		execlog.Info(ctx, "The \"%s\" rule was no longer on ingress \"%s/%s\", nothing to remove", label, namespace, ingress)
 	}
 }
