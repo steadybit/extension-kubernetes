@@ -177,7 +177,7 @@ func (f CrashLoopAction) Prepare(_ context.Context, state *CrashLoopState, reque
 	podName := request.Target.Attributes["k8s.pod.name"][0]
 	pod := client.K8S.PodByNamespaceAndName(namespace, podName)
 	if pod == nil {
-		return nil, extension_kit.ToError(fmt.Sprintf("Pod %s not found in namespace %s", podName, namespace), nil)
+		return nil, extension_kit.ToError(fmt.Sprintf("Pod \"%s/%s\" not found", namespace, podName), nil)
 	}
 	if pod.Spec.HostPID {
 		return nil, &extension_kit.ExtensionError{
@@ -187,7 +187,7 @@ func (f CrashLoopAction) Prepare(_ context.Context, state *CrashLoopState, reque
 	}
 
 	if config.Container != "" && !slices.ContainsFunc(pod.Spec.Containers, func(c corev1.Container) bool { return c.Name == config.Container }) {
-		return nil, extension_kit.ToError(fmt.Sprintf("Container %s not found in pod specification %s", config.Container, podName), nil)
+		return nil, extension_kit.ToError(fmt.Sprintf("Container \"%s\" not found in pod \"%s/%s\"", config.Container, namespace, podName), nil)
 	}
 
 	if config.Signal != "" {
@@ -224,7 +224,7 @@ func (f CrashLoopAction) Status(ctx context.Context, state *CrashLoopState) (*ac
 func statusInternal(ctx context.Context, state *CrashLoopState) error {
 	pod := client.K8S.PodByNamespaceAndName(state.Namespace, state.Pod)
 	if pod == nil {
-		return extension_kit.ToError(fmt.Sprintf("Pod %s not found in namespace %s", state.Pod, state.Namespace), nil)
+		return extension_kit.ToError(fmt.Sprintf("Pod \"%s/%s\" no longer exists", state.Namespace, state.Pod), nil)
 	}
 
 	signal := state.Signal
@@ -269,7 +269,9 @@ func statusInternal(ctx context.Context, state *CrashLoopState) error {
 			log.Info().Err(err).Msgf("Container %s in pod %s stopped while being killed. Skipping.", cs.Name, state.Pod)
 			continue
 		}
-		return fmt.Errorf("%w (%s)", err, describeContainer(cs, signalledAt))
+		return extension_kit.ToError(
+			fmt.Sprintf("Failed to send signal %s to container \"%s\" in pod \"%s/%s\"", signal, cs.Name, state.Namespace, state.Pod),
+			fmt.Errorf("%w (%s)", err, describeContainer(cs, signalledAt)))
 	}
 
 	return nil

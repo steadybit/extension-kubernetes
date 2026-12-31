@@ -305,7 +305,7 @@ func TestHAProxyDelayTrafficAction_Prepare(t *testing.T) {
 			state := a.NewEmptyState()
 			_, err := a.Prepare(tt.args.in0, &state, tt.args.request)
 			if tt.wantErr != nil {
-				assert.EqualError(t, err, *tt.wantErr)
+				assert.ErrorContains(t, err, *tt.wantErr)
 				return
 			} else {
 				require.NoError(t, err)

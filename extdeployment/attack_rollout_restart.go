@@ -5,6 +5,7 @@ package extdeployment
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"os/exec"
 	"strings"
@@ -104,7 +105,7 @@ func (f DeploymentRolloutRestartAction) Prepare(_ context.Context, state *Deploy
 	if config.CheckBefore {
 		statusOut, statusErr := checkRolloutStatus(state)
 		if statusErr != nil {
-			return nil, extension_kit.ToError(fmt.Sprintf("Failed to execute rollout restart status check: %s", statusOut), statusErr)
+			return nil, kubectlError(fmt.Sprintf("Failed to check the rollout status of deployment \"%s/%s\"", state.Namespace, state.Deployment), statusOut, statusErr)
 		}
 		statusOutStr := string(statusOut)
 
@@ -112,8 +113,8 @@ func (f DeploymentRolloutRestartAction) Prepare(_ context.Context, state *Deploy
 		if strings.Contains(strings.ToLower(statusOutStr), "waiting") {
 			return &action_kit_api.PrepareResult{
 				Error: &action_kit_api.ActionKitError{
-					Title:  "Cannot start rollout restart",
-					Detail: new("There is already an ongoing rollout for this deployment."),
+					Title:  fmt.Sprintf("Deployment \"%s/%s\" already has a rollout in progress", state.Namespace, state.Deployment),
+					Detail: new("The restart only starts when no other rollout of the deployment is running."),
 					Status: extutil.Ptr(action_kit_api.Failed),
 				},
 			}, nil
@@ -123,8 +124,6 @@ func (f DeploymentRolloutRestartAction) Prepare(_ context.Context, state *Deploy
 }
 
 func (f DeploymentRolloutRestartAction) Start(ctx context.Context, state *DeploymentRolloutRestartState) (*action_kit_api.StartResult, error) {
-	execlog.Info(ctx, "Restarting the rollout of deployment \"%s/%s\"", state.Namespace, state.Deployment)
-
 	cmd := exec.Command("kubectl",
 		"rollout",
 		"restart",
@@ -133,8 +132,9 @@ func (f DeploymentRolloutRestartAction) Start(ctx context.Context, state *Deploy
 		fmt.Sprintf("deployment/%s", state.Deployment))
 	cmdOut, cmdErr := cmd.CombinedOutput()
 	if cmdErr != nil {
-		return nil, extension_kit.ToError(fmt.Sprintf("Failed to execute rollout restart: %s", cmdOut), cmdErr)
+		return nil, kubectlError(fmt.Sprintf("Failed to restart the rollout of deployment \"%s/%s\"", state.Namespace, state.Deployment), cmdOut, cmdErr)
 	}
+	execlog.Info(ctx, "Restart triggered for deployment \"%s/%s\"", state.Namespace, state.Deployment)
 
 	return nil, nil
 }
@@ -148,7 +148,7 @@ func (f DeploymentRolloutRestartAction) Status(ctx context.Context, state *Deplo
 
 	cmdOut, cmdErr := checkRolloutStatus(state)
 	if cmdErr != nil {
-		return nil, extension_kit.ToError(fmt.Sprintf("Failed to execute rollout restart status check: %s", cmdOut), cmdErr)
+		return nil, kubectlError(fmt.Sprintf("Failed to check the rollout status of deployment \"%s/%s\"", state.Namespace, state.Deployment), cmdOut, cmdErr)
 	}
 
 	cmdOutStr := string(cmdOut)
@@ -170,4 +170,12 @@ func checkRolloutStatus(state *DeploymentRolloutRestartState) ([]byte, error) {
 		state.Namespace,
 		fmt.Sprintf("deployment/%s", state.Deployment))
 	return cmd.CombinedOutput()
+}
+
+// kubectlError reports a failed kubectl command with a title saying what failed and kubectl's output as the detail.
+func kubectlError(title string, output []byte, err error) error {
+	if detail := strings.TrimSpace(string(output)); detail != "" {
+		return extension_kit.ToError(title, errors.New(detail))
+	}
+	return extension_kit.ToError(title, err)
 }

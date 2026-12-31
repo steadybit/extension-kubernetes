@@ -11,6 +11,8 @@ import (
 	"github.com/google/uuid"
 	"github.com/rs/zerolog/log"
 	"github.com/steadybit/action-kit/go/action_kit_api/v2"
+	"github.com/steadybit/action-kit/go/action_kit_sdk/execlog"
+	extension_kit "github.com/steadybit/extension-kit"
 	"github.com/steadybit/extension-kubernetes/v2/client"
 )
 
@@ -70,27 +72,27 @@ func (a *haProxyAction) Prepare(_ context.Context, state *HAProxyState, request 
 		ingressClassName = ingressClass[0]
 	}
 	if err = checkHAProxyControllerSupportsConfigSnippets(ingressClassName); err != nil {
-		return nil, err
+		return nil, extension_kit.AsExtensionError(err, "The HAProxy ingress controller doesn't support this action")
 	}
 
 	state.Matcher, err = parseRequestMatcher(request.Config)
 	if err != nil {
-		return nil, err
+		return nil, extension_kit.AsExtensionError(err, "Invalid request conditions")
 	}
 
 	ingress, err := client.K8S.IngressByNamespaceAndName(state.Namespace, state.IngressName, true)
 	if err != nil {
-		return nil, fmt.Errorf("failed to fetch ingress: %w", err)
+		return nil, extension_kit.AsExtensionError(err, fmt.Sprintf("Failed to read ingress \"%s/%s\"", state.Namespace, state.IngressName))
 	}
 
 	existingSnippet := strings.Split(ingress.Annotations[state.AnnotationKey], "\n")
 	if err = checkHAProxyRuleConflicts(existingSnippet, state.Matcher); err != nil {
-		return nil, err
+		return nil, extension_kit.AsExtensionError(err, fmt.Sprintf("Ingress \"%s/%s\" already has a conflicting rule", state.Namespace, state.IngressName))
 	}
 
 	if a.checkExistingFn != nil {
 		if err = a.checkExistingFn(existingSnippet); err != nil {
-			return nil, err
+			return nil, extension_kit.AsExtensionError(err, fmt.Sprintf("Ingress \"%s/%s\" already has a conflicting rule", state.Namespace, state.IngressName))
 		}
 	}
 
@@ -99,19 +101,20 @@ func (a *haProxyAction) Prepare(_ context.Context, state *HAProxyState, request 
 }
 
 // Start applies the HAProxy configuration to begin blocking traffic
-func (a *haProxyAction) Start(_ context.Context, state *HAProxyState) (*action_kit_api.StartResult, error) {
+func (a *haProxyAction) Start(ctx context.Context, state *HAProxyState) (*action_kit_api.StartResult, error) {
 	log.Debug().Msgf("Adding new %s configuration: %s", a.description.Label, state.AnnotationConfig)
 
 	_, err := client.K8S.UpdateIngressAnnotation(context.Background(), state.Namespace, state.IngressName, state.AnnotationKey, state.AnnotationConfig)
 	if err != nil {
-		return nil, fmt.Errorf("failed to start %s action: %w", a.description.Label, err)
+		return nil, extension_kit.AsExtensionError(err, fmt.Sprintf("Failed to add the \"%s\" rule to ingress \"%s/%s\"", a.description.Label, state.Namespace, state.IngressName))
 	}
+	execlog.Info(ctx, "Added the \"%s\" rule to annotation %s of ingress \"%s/%s\"", a.description.Label, state.AnnotationKey, state.Namespace, state.IngressName)
 	return nil, nil
 }
 
 // Stop removes the HAProxy configuration to stop blocking traffic
-func (a *haProxyAction) Stop(_ context.Context, state *HAProxyState) (*action_kit_api.StopResult, error) {
-	err := client.K8S.RemoveIngressAnnotationBlock(
+func (a *haProxyAction) Stop(ctx context.Context, state *HAProxyState) (*action_kit_api.StopResult, error) {
+	removed, err := client.K8S.RemoveIngressAnnotationBlock(
 		context.Background(),
 		state.Namespace,
 		state.IngressName,
@@ -121,9 +124,9 @@ func (a *haProxyAction) Stop(_ context.Context, state *HAProxyState) (*action_ki
 		getHAProxyEndMarker(state.ExecutionId),
 	)
 	if err != nil {
-		return nil, fmt.Errorf("failed to stop %s action: %w", a.description.Label, err)
+		return nil, extension_kit.AsExtensionError(err, fmt.Sprintf("Failed to remove the \"%s\" rule from ingress \"%s/%s\"", a.description.Label, state.Namespace, state.IngressName))
 	}
-
+	logRuleRemoved(ctx, removed, a.description.Label, state.Namespace, state.IngressName)
 	return nil, nil
 }
 

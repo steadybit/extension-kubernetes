@@ -94,10 +94,10 @@ func scaleReplicaSet() extcommon.KubectlOptsProvider {
 
 		replicasetDefinition := client.K8S.ReplicaSetByNamespaceAndName(namespace, replicaset)
 		if replicasetDefinition == nil {
-			return nil, extension_kit.ToError(fmt.Sprintf("Failed to find ReplicaSet %s/%s", namespace, replicaset), nil)
+			return nil, extension_kit.ToError(fmt.Sprintf("Failed to find ReplicaSet \"%s/%s\"", namespace, replicaset), nil)
 		}
 		if replicasetDefinition.Spec.Replicas == nil {
-			return nil, extension_kit.ToError(fmt.Sprintf("Failed to find current replicaCount for ReplicaSet %s/%s", namespace, replicaset), nil)
+			return nil, extension_kit.ToError(fmt.Sprintf("Failed to find the current replica count of ReplicaSet \"%s/%s\"", namespace, replicaset), nil)
 		}
 
 		oldReplicaCount := *replicasetDefinition.Spec.Replicas

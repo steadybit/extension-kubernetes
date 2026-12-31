@@ -395,7 +395,7 @@ func (f LogErrorCountCheckAction) Status(_ context.Context, state *LogErrorCount
 		// Not all logs were counted, so a threshold that isn't exceeded doesn't prove anything.
 		result.Error = &action_kit_api.ActionKitError{
 			Title:  fmt.Sprintf("The error log count of %s/%s can't be verified", state.Namespace, state.Target),
-			Detail: new(fmt.Sprintf("Not all logs could be counted (see the warnings). %s.", summarizeLogCounts(state))),
+			Detail: new("Not all logs could be counted, see the warnings above."),
 			Status: extutil.Ptr(action_kit_api.Errored),
 		}
 	}
@@ -701,7 +701,7 @@ func NewWorkloadLogErrorCountCheckAction(k8s *client.Client, actionId, targetTyp
 		GetPods: func(k8s *client.Client, namespace string, target string) ([]*corev1.Pod, error) {
 			workload := getWorkload(k8s, namespace, target)
 			if workload == nil || reflect.ValueOf(workload).IsNil() {
-				return nil, extension_kit.ToError(fmt.Sprintf("%s %s not found", kindLabel, target), nil)
+				return nil, extension_kit.ToError(fmt.Sprintf("%s \"%s/%s\" not found", kindLabel, namespace, target), nil)
 			}
 			return k8s.PodsOfWorkload(workload.GetUID(), namespace, viaReplicaSets), nil
 		},

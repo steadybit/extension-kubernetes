@@ -55,7 +55,7 @@ func deletePod() extcommon.KubectlOptsProvider {
 			Command:         command,
 			RollbackCommand: nil,
 			LogTargetType:   "pod",
-			LogTargetName:   pod,
+			LogTargetName:   namespace + "/" + pod,
 			LogActionName:   "delete pod",
 		}, nil
 	}

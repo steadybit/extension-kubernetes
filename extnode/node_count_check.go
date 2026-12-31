@@ -158,17 +158,17 @@ func statusNodeCountCheckInternal(k8s *client.Client, state *NodeCountCheckState
 	var checkError *action_kit_api.ActionKitError
 	if state.NodeCountCheckMode == nodeCountAtLeast && readyCount < state.NodeCount {
 		checkError = new(action_kit_api.ActionKitError{
-			Title:  fmt.Sprintf("%s has not enough ready nodes", state.Cluster),
+			Title:  fmt.Sprintf("Ready nodes in cluster \"%s\": %d, expected at least %d", state.Cluster, readyCount, state.NodeCount),
 			Status: extutil.Ptr(action_kit_api.Failed),
 		})
 	} else if state.NodeCountCheckMode == nodeCountIncreasedBy && (state.NodeCount+state.InitialNodeCount) != readyCount {
 		checkError = new(action_kit_api.ActionKitError{
-			Title:  fmt.Sprintf("%s has only %d of desired %d nodes ready", state.Cluster, readyCount, state.NodeCount+state.InitialNodeCount),
+			Title:  fmt.Sprintf("Ready nodes in cluster \"%s\": %d, expected %d", state.Cluster, readyCount, state.NodeCount+state.InitialNodeCount),
 			Status: extutil.Ptr(action_kit_api.Failed),
 		})
 	} else if state.NodeCountCheckMode == nodeCountDecreasedBy && (state.InitialNodeCount-state.NodeCount) != readyCount {
 		checkError = new(action_kit_api.ActionKitError{
-			Title:  fmt.Sprintf("%s has %d of desired %d nodes ready", state.Cluster, readyCount, state.InitialNodeCount-state.NodeCount),
+			Title:  fmt.Sprintf("Ready nodes in cluster \"%s\": %d, expected %d", state.Cluster, readyCount, state.InitialNodeCount-state.NodeCount),
 			Status: extutil.Ptr(action_kit_api.Failed),
 		})
 	}

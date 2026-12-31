@@ -10,6 +10,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/steadybit/action-kit/go/action_kit_api/v2"
+	"github.com/steadybit/action-kit/go/action_kit_sdk/execlog"
 	"github.com/steadybit/extension-kubernetes/v2/client"
 	"github.com/steadybit/extension-kubernetes/v2/extconfig"
 	"github.com/stretchr/testify/assert"
@@ -280,18 +281,33 @@ func Test_action_lifecycle_createsAndDeletesPolicy(t *testing.T) {
 	require.NoError(t, err)
 	assert.Equal(t, "steadybit-delay-"+executionId.String(), state.PolicyName)
 
-	_, err = action.Start(context.Background(), &state)
+	ctx := execlog.WithCollector(context.Background(), executionId, "test.envoy-delay")
+	_, err = action.Start(ctx, &state)
 	require.NoError(t, err)
+	assert.Equal(t, []string{`Applied BackendTrafficPolicy "default/` + state.PolicyName + `" to HTTPRoute "default/shop"`}, runLogTexts(ctx))
 
 	created, err := dc.Resource(client.BackendTrafficPolicyGVR).Namespace("default").Get(context.Background(), state.PolicyName, metav1.GetOptions{})
 	require.NoError(t, err)
 	assert.Equal(t, managedByValue, created.GetLabels()[managedByLabelKey])
 
-	_, err = action.Stop(context.Background(), &state)
+	_, err = action.Stop(ctx, &state)
 	require.NoError(t, err)
+	assert.Equal(t, []string{`Removed BackendTrafficPolicy "default/` + state.PolicyName + `" from HTTPRoute "default/shop"`}, runLogTexts(ctx))
 
 	_, err = dc.Resource(client.BackendTrafficPolicyGVR).Namespace("default").Get(context.Background(), state.PolicyName, metav1.GetOptions{})
 	assert.Error(t, err, "policy should be deleted on stop")
+
+	_, err = action.Stop(ctx, &state)
+	require.NoError(t, err)
+	assert.Equal(t, []string{`BackendTrafficPolicy "default/` + state.PolicyName + `" was already gone, nothing to remove`}, runLogTexts(ctx))
+}
+
+func runLogTexts(ctx context.Context) []string {
+	var texts []string
+	for _, m := range execlog.Collected(ctx) {
+		texts = append(texts, m.Message)
+	}
+	return texts
 }
 
 func Test_action_prepare_failsOnConflictingPolicy(t *testing.T) {

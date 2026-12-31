@@ -107,19 +107,19 @@ func setImage() extcommon.KubectlOptsProvider {
 		container := config.ContainerName
 		if container == "" {
 			return nil, extension_kit.ToError(
-				"Container name is required.", nil,
+				"The container name is required", nil,
 			)
 		}
 
 		deploymentDefinition := client.K8S.DeploymentByNamespaceAndName(namespace, deployment)
 
 		if deploymentDefinition == nil {
-			return nil, extension_kit.ToError(fmt.Sprintf("Failed to find deployment %s/%s", namespace, deployment), nil)
+			return nil, extension_kit.ToError(fmt.Sprintf("Failed to find deployment \"%s/%s\"", namespace, deployment), nil)
 		}
 
 		if deploymentDefinition.Spec.Template.Spec.Containers == nil {
 			return nil, extension_kit.ToError(fmt.Sprintf(
-				"Failed to find containers spec for deployment %s/%s.",
+				"Failed to find the containers of deployment \"%s/%s\"",
 				namespace,
 				deployment,
 			), nil)
@@ -136,7 +136,7 @@ func setImage() extcommon.KubectlOptsProvider {
 
 		if oldContainerImage == "" {
 			return nil, extension_kit.ToError(fmt.Sprintf(
-				"Failed to find container %s in deployment %s/%s.",
+				"Failed to find container \"%s\" in deployment \"%s/%s\"",
 				container,
 				namespace,
 				deployment,

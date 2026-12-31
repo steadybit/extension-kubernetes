@@ -1340,25 +1340,26 @@ func (c *Client) checkIngressEvents(namespace, ingressName string, since time.Ti
 	return nil
 }
 
-func (c *Client) RemoveIngressAnnotationBlock(ctx context.Context, namespace string, ingressName string, annotationKey string, executionId uuid.UUID, startMarker string, endMarker string) error {
+// RemoveIngressAnnotationBlock removes the block between the markers and reports whether there was one to remove.
+func (c *Client) RemoveIngressAnnotationBlock(ctx context.Context, namespace string, ingressName string, annotationKey string, executionId uuid.UUID, startMarker string, endMarker string) (bool, error) {
 	log.Debug().Msgf("Removing annotation block from ingress %s/%s with execution ID %s", namespace, ingressName, executionId)
 	maxRetries := 10
 
 	for attempt := range maxRetries {
 		ingress, err := c.IngressByNamespaceAndName(namespace, ingressName, true)
 		if err != nil {
-			return fmt.Errorf("failed to fetch ingress: %w", err)
+			return false, fmt.Errorf("failed to fetch ingress: %w", err)
 		}
 
 		if ingress.Annotations == nil || ingress.Annotations[annotationKey] == "" {
-			return nil // Nothing to remove
+			return false, nil // Nothing to remove
 		}
 
 		currentValue := ingress.Annotations[annotationKey]
 		newValue := removeAnnotationBlock(currentValue, startMarker, endMarker)
 
 		if currentValue == newValue {
-			return nil
+			return false, nil
 		}
 
 		ingress.Annotations[annotationKey] = newValue
@@ -1372,19 +1373,19 @@ func (c *Client) RemoveIngressAnnotationBlock(ctx context.Context, namespace str
 		_, err = c.networkingV1.Ingresses(namespace).Update(ctx, ingress, metav1.UpdateOptions{})
 
 		if err == nil {
-			return nil // Update successful
+			return true, nil // Update successful
 		}
 
 		// If it's not a conflict error, return the error immediately
 		if !k8sErrors.IsConflict(err) {
-			return fmt.Errorf("failed to update ingress annotation: %w", err)
+			return false, fmt.Errorf("failed to update ingress annotation: %w", err)
 		}
 
 		// If it's a conflict error, we'll retry with the latest version of the resource
 		log.Debug().Msgf("Conflict detected while removing annotation block in ingress %s/%s, retrying (attempt %d/%d)", namespace, ingressName, attempt+1, maxRetries)
 	}
 
-	return fmt.Errorf("failed to update ingress annotation after %d attempts due to concurrent modifications", maxRetries)
+	return false, fmt.Errorf("failed to update ingress annotation after %d attempts due to concurrent modifications", maxRetries)
 }
 
 // removeAnnotationBlock removes the text between startMarker and endMarker (inclusive)
